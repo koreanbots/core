@@ -740,12 +740,15 @@ async function getServerSpec(id: string, userID: string): Promise<ServerSpec | n
 
 async function deleteBot(id: string): Promise<boolean> {
 	const bot = await knex('bots').where({ id }).del()
+	await knex('owners_mapping').where({ target_id: id, type: ObjectType.Bot }).del()
 	get.bot.clear(id)
 	return !!bot
 }
 
 async function deleteServer(id: string): Promise<boolean> {
 	const server = await knex('servers').where({ id }).del()
+	await knex('owners_mapping').where({ target_id: id, type: ObjectType.Server }).del()
+	get.server.clear(id)
 	return !!server
 }
 

@@ -656,3 +656,9 @@ export const reservedVanityBypass = [
 	'653083797763522580',
 	'807561475014262785',
 ]
+
+export const trustedOrigins = [
+	'koreanbots.dev', 'listing.kr',
+	'discord.com', 'discordapp.com', 'discord.gg',
+	'github.com', 'gitlab.com', 'githubusercontent.com',
+]

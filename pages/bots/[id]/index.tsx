@@ -20,11 +20,11 @@ import { checkBotFlag, checkUserFlag, formatNumber, parseCookie } from '@utils/T
 import { getToken } from '@utils/Csrf'
 
 import NotFound from '../../404'
-import ExternalLinkWithWarn from '@components/ExternalLinkWithWarn'
 
 const Container = dynamic(() => import('@components/Container'))
 const DiscordAvatar = dynamic(() => import('@components/DiscordAvatar'))
 const Divider = dynamic(() => import('@components/Divider'))
+const ExternalLinkWithWarn = dynamic(() => import('@components/ExternalLinkWithWarn'))
 const Tag = dynamic(() => import('@components/Tag'))
 const Owner = dynamic(() => import('@components/Owner'))
 const Segment = dynamic(() => import('@components/Segment'))

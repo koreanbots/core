@@ -15,16 +15,16 @@ const ExternalLinkWithWarn: React.FC<ExternalLinkWithWarnProps> = ({
 	const [openModal, setOpenModal] = useState<boolean>(false)
 
 	const onLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-		e.preventDefault()
-
 		const url = new URL(href, window.location.origin)
+
 		if (
-			(url.protocol === 'http:' || url.protocol === 'https:') &&
-			(url.origin === window.location.origin ||
+			!(url.protocol === 'http:' || url.protocol === 'https:') ||
+			!(url.origin === window.location.origin ||
 			trustedOrigins.map((domain) => url.hostname === domain).includes(true))
-		)
-			window.open(url, '_blank', 'noopener,noreferrer')
-		else setOpenModal(true)
+		) {
+			e.preventDefault()
+			setOpenModal(true)
+		}
 	}
 
 	const onConfirm = () => {

@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { trustedOrigins } from '@utils/Constants'
 
 const Button = dynamic(() => import('@components/Button'))
@@ -13,6 +13,11 @@ const ExternalLinkWithWarn: React.FC<ExternalLinkWithWarnProps> = ({
 	...props
 }) => {
 	const [openModal, setOpenModal] = useState<boolean>(false)
+	const [dark, setDark] = useState(false)
+
+	useEffect(() => {
+		setDark(localStorage.theme === 'dark')
+	}, [])
 
 	const onLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
 		const url = new URL(href, window.location.origin)
@@ -41,7 +46,7 @@ const ExternalLinkWithWarn: React.FC<ExternalLinkWithWarnProps> = ({
 			<Modal
 				header='외부 링크로 이동'
 				isOpen={openModal}
-				dark={localStorage.theme === 'dark'}
+				dark={dark}
 				onClose={() => setOpenModal(false)}
 			>
 				<Message type='warning'>

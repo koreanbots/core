@@ -14,7 +14,6 @@ import { DESCRIPTION, shortcutKeyMap, THEME_COLOR, TITLE } from '@utils/Constant
 import Logger from '@utils/Logger'
 import { handlePWA, parseCookie, parseDockerhubTag, systemTheme } from '@utils/Tools'
 
-const ExternalLinkInterceptor = dynamic(() => import('@components/ExternalLinkInterceptor'))
 const Footer = dynamic(() => import('@components/Footer'))
 const Navbar = dynamic(() => import('@components/Navbar'))
 const Modal = dynamic(() => import('@components/Modal'))
@@ -148,7 +147,6 @@ const KoreanbotsApp = ({ Component, pageProps, err, cookie }: KoreanbotsProps): 
 				<meta name='screen-orientation' content='portrait' />
 			</Head>
 			<Navbar token={cookie.token} />
-			<ExternalLinkInterceptor theme={theme} />
 			<div className='iu-is-the-best min-h-screen bg-white text-black dark:bg-discord-dark dark:text-gray-100'>
 				<Component {...pageProps} err={err} theme={theme} setTheme={setTheme} pwa={standalone} />
 			</div>

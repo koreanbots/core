@@ -4,6 +4,7 @@ import sanitizeHtml from 'sanitize-html'
 import * as Emoji from 'node-emoji'
 
 import { anchorHeader, customEmoji, twemoji } from '@utils/Tools'
+import ExternalLinkWithWarn from '@components/ExternalLinkWithWarn'
 
 const Markdown: React.FC<MarkdownProps> = ({
 	text,
@@ -30,7 +31,7 @@ const Markdown: React.FC<MarkdownProps> = ({
 					encodeEmails: true,
 					...options,
 				}}
-				components={components}
+				components={{ a: ExternalLinkWithWarn, ...components }}
 				sanitizeHtml={(html) =>
 					sanitizeHtml(html, {
 						allowedTags: [

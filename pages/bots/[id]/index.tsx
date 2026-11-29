@@ -20,6 +20,7 @@ import { checkBotFlag, checkUserFlag, formatNumber, parseCookie } from '@utils/T
 import { getToken } from '@utils/Csrf'
 
 import NotFound from '../../404'
+import ExternalLinkWithWarn from '@components/ExternalLinkWithWarn'
 
 const Container = dynamic(() => import('@components/Container'))
 const DiscordAvatar = dynamic(() => import('@components/DiscordAvatar'))
@@ -416,7 +417,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 										</a>
 									)}
 									{data.web && (
-										<a
+										<ExternalLinkWithWarn
 											rel='noopener noreferrer'
 											target='_blank'
 											className='text-blue-500 hover:underline'
@@ -424,10 +425,10 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 										>
 											<i className='fas fa-globe' />
 											웹사이트
-										</a>
+										</ExternalLinkWithWarn>
 									)}
 									{data.git && (
-										<a
+										<ExternalLinkWithWarn
 											rel='noopener noreferrer'
 											target='_blank'
 											className='hover:underline'
@@ -437,7 +438,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 												className={`fab fa-${git[new URL(data.git).hostname]?.icon ?? 'git-alt'}`}
 											/>
 											{git[new URL(data.git).hostname]?.text ?? 'Git'}
-										</a>
+										</ExternalLinkWithWarn>
 									)}
 								</div>
 								<Advertisement size='tall' />

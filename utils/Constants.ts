@@ -658,7 +658,6 @@ export const reservedVanityBypass = [
 ]
 
 export const trustedOrigins = [
-	'koreanbots.dev', 'listing.kr',
-	'discord.com', 'discordapp.com', 'discord.gg',
-	'github.com', 'gitlab.com', 'githubusercontent.com',
+	'koreanbots.dev', 'blog.koreanbots.dev', 'og.koreanbots.dev', 'camo.koreanbots.dev',
+	'discord.com', 'discordapp.com', 'cdn.discord.com', 'cdn.discordapp.com',
 ]

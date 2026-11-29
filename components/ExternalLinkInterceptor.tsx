@@ -26,7 +26,7 @@ const ExternalLinkInterceptor: React.FC<ExternalLinkInterceptorProps> = ({ theme
 			const isExternal =
 				anchor.protocol.startsWith('http') && anchor.origin !== window.location.origin
 
-			if (trustedOrigins.map((domain) => anchor.origin.endsWith(domain)).includes(true)) return
+			if (trustedOrigins.map((domain) => anchor.hostname === domain).includes(true)) return
 
 			if (isExternal) {
 				e.preventDefault()

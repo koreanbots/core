@@ -422,6 +422,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 											target='_blank'
 											className='text-blue-500 hover:underline'
 											href={data.web}
+											theme={theme}
 										>
 											<i className='fas fa-globe' />
 											웹사이트
@@ -433,6 +434,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 											target='_blank'
 											className='hover:underline'
 											href={data.git}
+											theme={theme}
 										>
 											<i
 												className={`fab fa-${git[new URL(data.git).hostname]?.icon ?? 'git-alt'}`}
@@ -469,7 +471,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 									''
 								)}
 								<Segment className='my-4'>
-									<Markdown text={desc} />
+									<Markdown text={desc} theme={theme} />
 								</Segment>
 								<Advertisement />
 							</div>

@@ -8,7 +8,7 @@ import { checkUserFlag, parseCookie } from '@utils/Tools'
 import { BotSubmissionDenyReasonPresetsName, git } from '@utils/Constants'
 import Day from '@utils/Day'
 
-import { SubmittedBot } from '@types'
+import { SubmittedBot, Theme } from '@types'
 
 import useClipboard from 'react-use-clipboard'
 import { ParsedUrlQuery } from 'querystring'
@@ -25,7 +25,7 @@ const Markdown = dynamic(() => import('@components/Markdown'))
 const Owner = dynamic(() => import('@components/Owner'))
 const Message = dynamic(() => import('@components/Message'))
 
-const PendingBot: NextPage<PendingBotProps> = ({ data }) => {
+const PendingBot: NextPage<PendingBotProps> = ({ data, theme }) => {
 	const [isCopied, setCopied] = useClipboard(data?.desc, {
 		successDuration: 1000,
 	})
@@ -193,7 +193,7 @@ const PendingBot: NextPage<PendingBotProps> = ({ data }) => {
 				<div className='markdown-body w-full pt-10 lg:w-3/4 lg:pr-5'>
 					<Advertisement />
 					<Segment className='my-4'>
-						<Markdown text={data.desc} />
+						<Markdown text={data.desc} theme={theme} />
 					</Segment>
 					<Advertisement />
 				</div>
@@ -298,6 +298,7 @@ const DenyPresetsArticle = {
 
 interface PendingBotProps {
 	data: SubmittedBot & { strikes: number | null }
+	theme: Theme
 }
 
 interface Context extends NextPageContext {

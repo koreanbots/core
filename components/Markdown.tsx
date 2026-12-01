@@ -5,12 +5,14 @@ import * as Emoji from 'node-emoji'
 
 import { anchorHeader, customEmoji, twemoji } from '@utils/Tools'
 import ExternalLinkWithWarn from '@components/ExternalLinkWithWarn'
+import { Theme } from '@types'
 
 const Markdown: React.FC<MarkdownProps> = ({
 	text,
 	options = {},
 	allowedTag = [],
 	components = {},
+	theme = 'system',
 }) => {
 	return (
 		<div className='markdown-body w-full'>
@@ -31,7 +33,10 @@ const Markdown: React.FC<MarkdownProps> = ({
 					encodeEmails: true,
 					...options,
 				}}
-				components={{ a: ExternalLinkWithWarn, ...components }}
+				components={{
+					a: (props) => <ExternalLinkWithWarn theme={theme} {...props} />,
+					...components,
+				}}
 				sanitizeHtml={(html) =>
 					sanitizeHtml(html, {
 						allowedTags: [
@@ -143,6 +148,7 @@ interface MarkdownProps {
 	}
 	allowedTag?: string[]
 	components?: Record<string, FunctionComponent>
+	theme?: Theme
 }
 
 export default Markdown

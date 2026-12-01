@@ -197,7 +197,7 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 							labelDesc='다음 결과는 실제와 다를 수 있습니다.'
 						>
 							<Segment>
-								<Markdown text={values.desc} />
+								<Markdown text={values.desc} theme={theme} />
 							</Segment>
 						</Label>
 						<Divider />

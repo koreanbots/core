@@ -351,7 +351,7 @@ const Servers: NextPage<ServersProps> = ({ data, desc, date, user, theme }) => {
 							</div>
 							<div className='w-full lg:w-3/4 lg:pr-5'>
 								<Segment className='my-4'>
-									<Markdown text={desc} />
+									<Markdown text={desc} theme={theme} />
 								</Segment>
 								<Advertisement />
 							</div>

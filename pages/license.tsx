@@ -4,12 +4,13 @@ import dynamic from 'next/dynamic'
 import * as generateLicenseFile from 'generate-license-file'
 import { ILicense } from 'generate-license-file/dist/models/license.interface'
 import { readFileSync } from 'fs'
+import { Theme } from '@types'
 
 const Docs = dynamic(() => import('@components/Docs'))
 const Segment = dynamic(() => import('@components/Segment'))
 const Markdown = dynamic(() => import('@components/Markdown'))
 
-const Opensource: NextPage<OpensourceProps> = ({ packageJson, mainLicense, license }) => {
+const Opensource: NextPage<OpensourceProps> = ({ packageJson, mainLicense, license, theme }) => {
 	return (
 		<Docs
 			title='오픈소스'
@@ -37,6 +38,7 @@ const Opensource: NextPage<OpensourceProps> = ({ packageJson, mainLicense, licen
 [원문](https://github.com/koreanbots/koreanbots/blob/master/LICENSE)
 
 ${mainLicense}`}
+						theme={theme}
 					/>
 				</>
 			</Segment>
@@ -61,7 +63,7 @@ ${mainLicense}`}
 					<div key={i}>
 						<h2 className='my-3 text-xl font-semibold'>{el.dependencies.join(', ')}</h2>
 						<Segment>
-							<Markdown text={el.content} />
+							<Markdown text={el.content} theme={theme} />
 						</Segment>
 					</div>
 				))}
@@ -77,6 +79,7 @@ interface OpensourceProps {
 		devDependencies: Record<string, string>
 	}
 	license: ILicense[]
+	theme: Theme
 }
 
 export async function getStaticProps() {

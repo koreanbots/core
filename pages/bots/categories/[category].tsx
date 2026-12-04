@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic'
 import { ParsedUrlQuery } from 'querystring'
 
 import { get } from '@utils/Query'
-import { Bot, List } from '@types'
+import { Bot, List, Theme } from '@types'
 import { botCategoryListArgumentSchema } from '@utils/Yup'
 import NotFound from 'pages/404'
 import { useEffect, useState } from 'react'
@@ -19,7 +19,7 @@ const Segment = dynamic(() => import('@components/Segment'))
 const Markdown = dynamic(() => import('@components/Markdown'))
 const NSFW = dynamic(() => import('@components/NSFW'))
 
-const Category: NextPage<CategoryProps> = ({ data, query }) => {
+const Category: NextPage<CategoryProps> = ({ data, query, theme }) => {
 	const [nsfw, setNSFW] = useState<boolean>()
 	const router = useRouter()
 	useEffect(() => {
@@ -49,6 +49,7 @@ const Category: NextPage<CategoryProps> = ({ data, query }) => {
 							<h1 className='pb-1 pt-3.5 text-2xl font-bold'>빗금 명령어</h1>
 							<Markdown
 								text={'빗금 명렁어는 디스코드 채팅창에 `/` 를 입력하여 사용할 수 있습니다.'}
+								theme={theme}
 							/>
 						</Segment>
 					)}
@@ -93,6 +94,7 @@ export const getServerSideProps = async (ctx: Context) => {
 interface CategoryProps {
 	data: List<Bot>
 	query: URLQuery
+	theme: Theme
 }
 
 interface Context extends NextPageContext {

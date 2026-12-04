@@ -8,8 +8,10 @@ const Segment = dynamic(() => import('@components/Segment'))
 import Package from '../package.json'
 import Markdown from '@components/Markdown'
 import { parseDockerhubTag } from '@utils/Tools'
+import { NextPage } from 'next'
+import { Theme } from '@types'
 
-const ClientInfo = (): JSX.Element => {
+const ClientInfo: NextPage<{ theme: Theme }> = ({ theme }) => {
 	const formik = useFormik({
 		initialValues: {
 			markdown: `<div align="center">
@@ -64,7 +66,7 @@ https://github.com/koreanbots
 						/>
 					</div>
 					<div className='w-full p-10 lg:w-1/2'>
-						<Markdown text={formik.values.markdown} />
+						<Markdown text={formik.values.markdown} theme={theme} />
 					</div>
 				</div>
 			</Segment>

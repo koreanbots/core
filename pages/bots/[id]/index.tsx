@@ -24,6 +24,7 @@ import NotFound from '../../404'
 const Container = dynamic(() => import('@components/Container'))
 const DiscordAvatar = dynamic(() => import('@components/DiscordAvatar'))
 const Divider = dynamic(() => import('@components/Divider'))
+const ExternalLinkWithWarn = dynamic(() => import('@components/ExternalLinkWithWarn'))
 const Tag = dynamic(() => import('@components/Tag'))
 const Owner = dynamic(() => import('@components/Owner'))
 const Segment = dynamic(() => import('@components/Segment'))
@@ -416,28 +417,30 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 										</a>
 									)}
 									{data.web && (
-										<a
+										<ExternalLinkWithWarn
 											rel='noopener noreferrer'
 											target='_blank'
 											className='text-blue-500 hover:underline'
 											href={data.web}
+											theme={theme}
 										>
 											<i className='fas fa-globe' />
 											웹사이트
-										</a>
+										</ExternalLinkWithWarn>
 									)}
 									{data.git && (
-										<a
+										<ExternalLinkWithWarn
 											rel='noopener noreferrer'
 											target='_blank'
 											className='hover:underline'
 											href={data.git}
+											theme={theme}
 										>
 											<i
 												className={`fab fa-${git[new URL(data.git).hostname]?.icon ?? 'git-alt'}`}
 											/>
 											{git[new URL(data.git).hostname]?.text ?? 'Git'}
-										</a>
+										</ExternalLinkWithWarn>
 									)}
 								</div>
 								<Advertisement size='tall' />
@@ -468,7 +471,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 									''
 								)}
 								<Segment className='my-4'>
-									<Markdown text={desc} />
+									<Markdown text={desc} theme={theme} />
 								</Segment>
 								<Advertisement />
 							</div>

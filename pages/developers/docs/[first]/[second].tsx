@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import { lstat, readdir, readFile } from 'fs/promises'
 import { join } from 'path'
 
-import { DocsData } from '@types'
+import { DocsData, Theme } from '@types'
 
 import NotFound from 'pages/404'
 import Message from '@components/Message'
@@ -14,7 +14,7 @@ const DeveloperLayout = dynamic(() => import('@components/DeveloperLayout'))
 const Markdown = dynamic(() => import('@components/Markdown'))
 
 const docsDir = './api-docs/docs'
-const Docs: NextPage<DocsProps> = ({ docs }) => {
+const Docs: NextPage<DocsProps> = ({ docs, theme }) => {
 	const router = useRouter()
 	const [document, setDoc] = useState<DocsData>(null)
 	useEffect(() => {
@@ -42,6 +42,7 @@ const Docs: NextPage<DocsProps> = ({ docs }) => {
 						options={{ openLinksInNewWindow: false }}
 						components={{ message: Message, code }}
 						allowedTag={['message']}
+						theme={theme}
 					/>
 				)}
 			</div>
@@ -109,6 +110,7 @@ function highlightBlocks() {
 }
 interface DocsProps {
 	docs: DocsData[]
+	theme: Theme
 }
 
 export default Docs

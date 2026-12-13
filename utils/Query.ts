@@ -1167,7 +1167,7 @@ async function getBotSubmitStrikes(id: string) {
 	const identicalSubmits = await knex('submitted')
 		.select(['id'])
 		.where({ id, state: 2 })
-		.whereNotIn('reason', ['PRIVATE', 'OFFLINE', 'ABSENT_AT_DISCORD']) // 다음 사유를 제외한 다른 사유의 3회 이상 거부 존재시 봇 등록 제한.
+		.whereNotIn('reason', ['PRIVATE', 'OFFLINE', 'ABSENT_AT_DISCORD', 'ABSENT_AT_REVIEW']) // 다음 사유를 제외한 다른 사유의 3회 이상 거부 존재시 봇 등록 제한.
 	return identicalSubmits.length
 }
 

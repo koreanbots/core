@@ -502,6 +502,7 @@ export const BotSubmissionDenyReasonPresetsName = {
 	PRIVATE: '프라이빗 봇',
 	LICENSE_VIOLATION: '오픈소스 라이선스 위반',
 	ABSENT_AT_DISCORD: '공식 디스코드 서버 미참여',
+	ABSENT_AT_REVIEW: '심사 서버 미참여',
 }
 
 export const GuildPermissions = {

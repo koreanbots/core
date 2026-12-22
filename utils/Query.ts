@@ -326,13 +326,13 @@ async function getBotList(type: ListType, page = 1, query?: string): Promise<Lis
 		count = (
 			await knex.raw(
 				'SELECT count(*) FROM bots WHERE `state` = "ok" AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode)',
-				[decodeURI(query) + '*']
+				[query + '*']
 			)
 		)[0][0]['count(*)']
 		res = (
 			await knex.raw(
 				'SELECT id, votes, MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) as relevance FROM bots WHERE `state` = "ok" AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) ORDER BY relevance DESC, votes DESC LIMIT 8 OFFSET ?',
-				[decodeURI(query) + '*', decodeURI(query) + '*', ((page ? Number(page) : 1) - 1) * 8]
+				[query + '*', query + '*', ((page ? Number(page) : 1) - 1) * 8]
 			)
 		)[0]
 	} else {
@@ -416,16 +416,16 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 		count = (
 			await knex.raw(
 				'SELECT count(*) FROM servers WHERE `state` = "ok" AND last_updated >= ? AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode)',
-				[updatedSince, decodeURI(query) + '*']
+				[updatedSince, query + '*']
 			)
 		)[0][0]['count(*)']
 		res = (
 			await knex.raw(
 				'SELECT id, votes, MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) as relevance FROM servers WHERE `state` = "ok" AND last_updated >= ? AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) ORDER BY relevance DESC, votes DESC LIMIT 8 OFFSET ?',
 				[
-					decodeURI(query) + '*',
+					query + '*',
 					updatedSince,
-					decodeURI(query) + '*',
+					query + '*',
 					((page ? Number(page) : 1) - 1) * 8,
 				]
 			)

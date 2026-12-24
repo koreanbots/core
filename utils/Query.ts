@@ -42,6 +42,7 @@ import { areArraysEqual, camoUrl, formData, getYYMMDD, serialize } from './Tools
 import { AddBotSubmit, AddServerSubmit, ManageBot, ManageServer } from './Yup'
 import { HTMLImageSource, markdownImage } from './Regex'
 import { Notification } from './NotificationManager'
+import ExtendedDataLoader from './DataLoader'
 
 export const imageRateLimit = new TLRU<unknown, number>({ maxAgeMs: 60000 })
 
@@ -1268,17 +1269,24 @@ async function viewBot(id: string) {
 
 const _get = {
 	discord: {
-		user: new DataLoader(
+		user: new ExtendedDataLoader(
 			async (ids: string[]) =>
 				await Promise.all(ids.map(async (id: string) => await getDiscordUser(id))),
+			(id) => {
+				DiscordBot.users.cache.delete(id)
+			},
 			{ cacheMap: new TLRU({ maxStoreSize: 5000, maxAgeMs: 43200000 }) }
 		),
 	},
-	bot: new DataLoader(
+	bot: new ExtendedDataLoader(
 		async (ids: string[]) =>
 			(await Promise.all(ids.map(async (el: string) => await getBot(el)))).map((row) =>
 				serialize(row)
 			),
+		(id) => {
+			_get._rawBot.clear(id)
+			_get.user.clear(id)
+		},
 		{ cacheMap: new TLRU({ maxStoreSize: 50, maxAgeMs: 60000 }) }
 	),
 	_rawBot: new DataLoader(
@@ -1306,11 +1314,15 @@ const _get = {
 			),
 		{ cacheMap: new TLRU({ maxStoreSize: 5000, maxAgeMs: 60000 }) }
 	),
-	user: new DataLoader(
+	user: new ExtendedDataLoader(
 		async (ids: string[]) =>
 			(await Promise.all(ids.map(async (el: string) => await getUser(el)))).map((row) =>
 				serialize(row)
 			),
+		(id) => {
+			_get._rawUser.clear(id)
+			_get.discord.user.clear(id)
+		},
 		{ cacheMap: new TLRU({ maxStoreSize: 50, maxAgeMs: 60000 }) }
 	),
 	_rawUser: new DataLoader(

@@ -20,12 +20,10 @@ const NextConfig = {
 		NEXT_PUBLIC_RELEASE_VERSION: VERSION,
 		SENTRY_SKIP_AUTO_RELEASE: 'true',
 	},
+	serverExternalPackages: ['dd-trace'],
 	experimental: {
-		instrumentationHook: true,
-		serverComponentsExternalPackages: ['dd-trace'],
 		scrollRestoration: true,
 	},
-	swcMinify: true,
 	redirects: async () => {
 		return [
 			{
@@ -40,14 +38,11 @@ const NextConfig = {
 			},
 		]
 	},
-	sentry: process.env.CI
-		? {
-				disableServerWebpackPlugin: true,
-				disableClientWebpackPlugin: true,
-				hideSourceMaps: true,
-		  }
-		: {
-				hideSourceMaps: true,
-		  },
 }
-module.exports = withSentryConfig(withPWA(NextConfig))
+module.exports = withSentryConfig(withPWA(NextConfig), {
+	silent: true,
+	hideSourceMaps: true,
+	sourcemaps: {
+		disable: !!process.env.CI,
+	},
+})

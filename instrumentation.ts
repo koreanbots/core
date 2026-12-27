@@ -8,5 +8,6 @@ export async function register() {
 			env: process.env.DD_ENV,
 		})
 		tracer.use('next')
+		await import('./sentry.server.config')
 	}
 }

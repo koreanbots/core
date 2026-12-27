@@ -16,7 +16,7 @@ jobs:
       - name: install node v20
         uses: actions/setup-node@v2
         with:
-          node-version: 20
+          node-version: 22
       - name: yarn install
         run: yarn install
       - name: run eslint
@@ -31,7 +31,7 @@ jobs:
       - name: install node v20
         uses: actions/setup-node@v2
         with:
-          node-version: 20
+          node-version: 22
       - name: yarn install
         run: yarn install
       - name: Run Jest
@@ -44,7 +44,7 @@ jobs:
       - name: install node v20
         uses: actions/setup-node@v2
         with:
-          node-version: 20
+          node-version: 22
       - name: yarn install
         run: yarn install
       - name: Build

@@ -125,6 +125,7 @@ const Markdown: React.FC<MarkdownProps> = ({
 							h4: ['id'],
 							h5: ['id'],
 							h6: ['id'],
+							message: ['type'],
 						},
 						// allowedAttributes: false,
 						allowedClasses: {

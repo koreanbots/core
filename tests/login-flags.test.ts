@@ -8,7 +8,9 @@ jest.mock('../utils/Knex', () => ({
 	default: Object.assign(jest.fn(), { raw: jest.fn((sql, bindings) => ({ sql, bindings })) }),
 }))
 jest.mock('../utils/DiscordRoles')
-jest.mock('../utils/DiscordBot', () => ({}))
+jest.mock('../utils/DiscordBot', () => ({
+	DiscordBot: { users: { cache: { delete: jest.fn() } } },
+}))
 jest.mock('../utils/Mongo', () => ({}))
 jest.mock('../utils/Jwt', () => ({ sign: () => 'session-token', verify: () => ({ id: 'user' }) }))
 

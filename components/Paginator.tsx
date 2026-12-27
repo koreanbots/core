@@ -5,6 +5,7 @@ const Paginator: React.FC<PaginatorProps> = ({
 	pathname,
 	searchParams,
 }) => {
+	if (totalPage === 0) return null
 	let pages = []
 	if (currentPage < 4)
 		pages = [

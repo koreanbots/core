@@ -353,14 +353,15 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 	let res: { id: string }[]
 	let count: string | number
 	if (type === 'VOTE') {
-		count = (await knex('servers').whereNot({ state: 'blocked' }).count())[0]['count(*)']
-		res = await knex('servers')
+		const servers = knex('servers')
+			.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+			.whereNot({ state: 'blocked' })
+		count = (await servers.clone().count())[0]['count(*)']
+		res = await servers
 			.orderBy('votes', 'desc')
 			.limit(16)
 			.offset(((page ? Number(page) : 1) - 1) * 16)
 			.select(['id'])
-			.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-			.whereNot({ state: 'blocked' })
 	} else if (type === 'TRUSTED') {
 		count = (
 			await knex('servers')

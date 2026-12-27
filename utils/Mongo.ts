@@ -1,5 +1,7 @@
-import mongoose, { InferSchemaType, Model, ObtainSchemaGeneric, Schema } from 'mongoose'
+import mongoose, { Schema } from 'mongoose'
 import { getYYMMDD } from './Tools'
+
+mongoose.set('strictQuery', true)
 
 mongoose.connect(
 	`mongodb://${process.env.MONGO_USER}:${process.env.MONGO_PASSWORD}@${
@@ -40,17 +42,11 @@ const serverSchema = new mongoose.Schema({
 	data: {},
 })
 
-type ModelType<TSchema extends Schema> = Model<
-	InferSchemaType<TSchema>,
-	ObtainSchemaGeneric<TSchema, 'TQueryHelpers'>,
-	ObtainSchemaGeneric<TSchema, 'TInstanceMethods'>,
-	ObtainSchemaGeneric<TSchema, 'TVirtuals'>,
-	TSchema
-> &
-	ObtainSchemaGeneric<TSchema, 'TStaticMethods'>
+const getModel = <TSchema extends Schema>(name: string, schema: TSchema) => {
+	const create = () => mongoose.model(name, schema)
+	// Next.js dev 서버의 HMR로 모듈이 다시 실행될 때 OverwriteModelError를 피하기 위해 기존 모델을 재사용합니다.
+	return (mongoose.models[name] as ReturnType<typeof create>) || create()
+}
 
-export const Bots =
-	(mongoose.models.bots as ModelType<typeof botSchema>) || mongoose.model('bots', botSchema)
-export const Servers =
-	(mongoose.models.servers as ModelType<typeof serverSchema>) ||
-	mongoose.model('servers', serverSchema)
+export const Bots = getModel('bots', botSchema)
+export const Servers = getModel('servers', serverSchema)

@@ -6,7 +6,7 @@ module.exports = {
 		browser: true,
 		es2021: true,
 	},
-	ignorePatterns: ['node_modules/*', '.next/*', '.out/*', '!.prettierrc.js'],
+	ignorePatterns: ['node_modules/*', '.next/*', '.out/*', 'next-env.d.ts', '!.prettierrc.js'],
 	extends: [
 		'eslint:recommended',
 		'plugin:@typescript-eslint/recommended',

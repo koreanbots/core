@@ -1,7 +1,7 @@
 import { GetStaticProps, NextPage } from 'next'
 import dynamic from 'next/dynamic'
 
-import { SpecialEndPoints } from '@utils/Constants'
+import { getGithubFileContent } from '@utils/Github'
 import { Theme } from '@types'
 
 const Button = dynamic(() => import('@components/Button'))
@@ -33,13 +33,10 @@ interface VerificationProps {
 }
 
 export const getStaticProps: GetStaticProps<Pick<VerificationProps, 'content'>> = async () => {
-	const res = await fetch(
-		SpecialEndPoints.Github.Content('koreanbots', 'verification', 'README.md')
-	)
-	const json = await res.json()
+	const content = await getGithubFileContent('koreanbots', 'verification', 'README.md')
 	return {
 		props: {
-			content: Buffer.from(json.content, 'base64').toString('utf-8'),
+			content,
 		},
 	}
 }

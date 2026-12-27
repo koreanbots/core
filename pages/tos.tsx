@@ -1,7 +1,7 @@
 import { GetStaticProps, NextPage } from 'next'
 import dynamic from 'next/dynamic'
 
-import { SpecialEndPoints } from '@utils/Constants'
+import { getGithubFileContent } from '@utils/Github'
 import { Theme } from '@types'
 
 const Docs = dynamic(() => import('@components/Docs'))
@@ -24,11 +24,10 @@ interface ToSProps {
 }
 
 export const getStaticProps: GetStaticProps<Pick<ToSProps, 'content'>> = async () => {
-	const res = await fetch(SpecialEndPoints.Github.Content('koreanbots', 'terms', 'tos.md'))
-	const json = await res.json()
+	const content = await getGithubFileContent('koreanbots', 'terms', 'tos.md')
 	return {
 		props: {
-			content: Buffer.from(json.content, 'base64').toString('utf-8'),
+			content,
 		},
 	}
 }

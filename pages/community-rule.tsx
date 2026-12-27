@@ -1,7 +1,7 @@
 import { GetStaticProps, NextPage } from 'next'
 import dynamic from 'next/dynamic'
 
-import { SpecialEndPoints } from '@utils/Constants'
+import { getGithubFileContent } from '@utils/Github'
 import { Theme } from '@types'
 
 const Docs = dynamic(() => import('@components/Docs'))
@@ -21,13 +21,10 @@ interface CommunityRuleProps {
 }
 
 export const getStaticProps: GetStaticProps<Pick<CommunityRuleProps, 'content'>> = async () => {
-	const res = await fetch(
-		SpecialEndPoints.Github.Content('koreanbots', 'terms', 'community-rule.md')
-	)
-	const json = await res.json()
+	const content = await getGithubFileContent('koreanbots', 'terms', 'community-rule.md')
 	return {
 		props: {
-			content: Buffer.from(json.content, 'base64').toString('utf-8'),
+			content,
 		},
 	}
 }

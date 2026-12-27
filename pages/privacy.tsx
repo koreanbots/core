@@ -1,8 +1,7 @@
 import { GetStaticProps, NextPage } from 'next'
 import dynamic from 'next/dynamic'
-import fetch from 'node-fetch'
 
-import { SpecialEndPoints } from '@utils/Constants'
+import { getGithubFileContent } from '@utils/Github'
 import { Theme } from '@types'
 
 const Docs = dynamic(() => import('@components/Docs'))
@@ -17,13 +16,10 @@ const Privacy: NextPage<PrivacyProps> = ({ content, theme }) => {
 }
 
 export const getStaticProps: GetStaticProps<Pick<PrivacyProps, 'content'>> = async () => {
-	const res = await fetch(
-		SpecialEndPoints.Github.Content('koreanbots', 'terms', 'privacy-policy.md')
-	)
-	const json = await res.json()
+	const content = await getGithubFileContent('koreanbots', 'terms', 'privacy-policy.md')
 	return {
 		props: {
-			content: Buffer.from(json.content, 'base64').toString('utf-8'),
+			content,
 		},
 	}
 }

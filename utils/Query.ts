@@ -353,13 +353,12 @@ async function getBotList(type: ListType, page = 1, query?: string): Promise<Lis
 async function getServerList(type: ListType, page = 1, query?: string): Promise<List<Server>> {
 	let res: { id: string }[]
 	let count: string | number
-	if (type === 'VOTE') {
-		const servers = knex('servers')
-			.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-			.where({ state: 'ok' })
+	const updatedSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+	if (type === 'VOTE' || type === 'NEW') {
+		const servers = knex('servers').where('last_updated', '>=', updatedSince).where({ state: 'ok' })
 		count = (await servers.clone().count())[0]['count(*)']
 		res = await servers
-			.orderBy('votes', 'desc')
+			.orderBy(type === 'NEW' ? 'date' : 'votes', 'desc')
 			.limit(16)
 			.offset(((page ? Number(page) : 1) - 1) * 16)
 			.select(['id'])
@@ -368,7 +367,7 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 			await knex('servers')
 				.whereRaw(`flags & ${ServerFlags.trusted}`)
 				.count()
-				.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+				.where('last_updated', '>=', updatedSince)
 				.where({ state: 'ok' })
 		)[0]['count(*)']
 		res = await knex('servers')
@@ -378,30 +377,17 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 			.limit(16)
 			.offset(((page ? Number(page) : 1) - 1) * 16)
 			.select(['id'])
-			.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-			.where({ state: 'ok' })
-	} else if (type === 'NEW') {
-		count = (await knex('servers').where({ state: 'ok' }).count())[0]['count(*)']
-		res = await knex('servers')
-			.orderBy('date', 'desc')
-			.limit(16)
-			.offset(((page ? Number(page) : 1) - 1) * 16)
-			.select(['id'])
-			.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+			.where('last_updated', '>=', updatedSince)
 			.where({ state: 'ok' })
 	} else if (type === 'PARTNERED') {
 		count = (
 			await knex('servers')
-				.whereRaw(`flags & ${ServerFlags.partnered} AND last_updated >= ?`, [
-					new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-				])
+				.whereRaw(`flags & ${ServerFlags.partnered} AND last_updated >= ?`, [updatedSince])
 				.andWhere({ state: 'ok' })
 				.count()
 		)[0]['count(*)']
 		res = await knex('servers')
-			.whereRaw(`flags & ${ServerFlags.partnered} AND last_updated >= ?`, [
-				new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-			])
+			.whereRaw(`flags & ${ServerFlags.partnered} AND last_updated >= ?`, [updatedSince])
 			.andWhere({ state: 'ok' })
 			.orderByRaw('RAND()')
 			.limit(16)
@@ -412,14 +398,14 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 		if (!serverCategories.includes(query)) throw new Error('알 수 없는 카테고리입니다.')
 		count = (
 			await knex('servers')
-				.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+				.where('last_updated', '>=', updatedSince)
 				.where('category', 'like', `%${decodeURI(query)}%`)
 				.andWhere({ state: 'ok' })
 				.count()
 		)[0]['count(*)']
 		res = await knex('servers')
 			.where('category', 'like', `%${decodeURI(query)}%`)
-			.where('last_updated', '>=', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+			.where('last_updated', '>=', updatedSince)
 			.andWhere({ state: 'ok' })
 			.orderBy('votes', 'desc')
 			.limit(16)
@@ -430,7 +416,7 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 		count = (
 			await knex.raw(
 				'SELECT count(*) FROM servers WHERE `state` = "ok" AND last_updated >= ? AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode)',
-				[new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), decodeURI(query) + '*']
+				[updatedSince, decodeURI(query) + '*']
 			)
 		)[0][0]['count(*)']
 		res = (
@@ -438,7 +424,7 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 				'SELECT id, votes, MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) as relevance FROM servers WHERE `state` = "ok" AND last_updated >= ? AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) ORDER BY relevance DESC, votes DESC LIMIT 8 OFFSET ?',
 				[
 					decodeURI(query) + '*',
-					new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+					updatedSince,
 					decodeURI(query) + '*',
 					((page ? Number(page) : 1) - 1) * 8,
 				]

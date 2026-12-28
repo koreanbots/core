@@ -30,6 +30,7 @@ import {
 	imageSafeHost,
 	manageableBotFlags,
 	manageableServerFlags,
+	manageableUserFlags,
 	serverCategories,
 	SpecialEndPoints,
 	VOTE_COOLDOWN,
@@ -790,7 +791,10 @@ async function updateState(id: string, type: 'bots' | 'servers', state: string):
 	}
 }
 
-function flagsToBitfield(flags: string[], type: typeof BotFlags | typeof ServerFlags): number {
+function flagsToBitfield(
+	flags: string[],
+	type: typeof BotFlags | typeof ServerFlags | typeof KoreanbotsUserFlags
+): number {
 	return flags.reduce((acc, el) => acc | (type[el] ?? 0), 0)
 }
 
@@ -820,6 +824,20 @@ async function updateServerFlags(id: string, flags: string[]): Promise<void> {
 		.where({ id })
 	get.server.clear(id)
 	get._rawServer.clear(id)
+}
+
+/**
+ * @param staff leave undefined to keep the staff flag as it is
+ */
+async function updateUserFlags(id: string, flags: string[], staff?: boolean): Promise<void> {
+	const [row] = await knex('users').select(['flags']).where({ id })
+	if (!row) return
+	const mask = flagsToBitfield(Object.keys(manageableUserFlags), KoreanbotsUserFlags)
+	let updated = (row.flags & ~mask) | (flagsToBitfield(flags, KoreanbotsUserFlags) & mask)
+	if (staff === true) updated |= KoreanbotsUserFlags.staff
+	else if (staff === false) updated &= ~KoreanbotsUserFlags.staff
+	await knex('users').update({ flags: updated }).where({ id })
+	get.user.clear(id)
 }
 
 /**
@@ -1552,6 +1570,7 @@ export const update = {
 	},
 	botFlags: updateBotFlags,
 	serverFlags: updateServerFlags,
+	userFlags: updateUserFlags,
 	webhook: updateWebhook,
 	denyBotSubmission,
 	approveBotSubmission,

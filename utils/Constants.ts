@@ -193,6 +193,14 @@ export const manageableServerFlags = {
 	partnered: '파트너 서버',
 }
 
+// staff is left out on purpose so it can only be granted in the database;
+// botreviewer is also synced from the main guild's reviewer role on every login
+export const manageableUserFlags = {
+	bughunter: '버그 헌터',
+	botreviewer: '봇 심사자 (로그인할 때 역할에 맞춰 다시 설정됨)',
+	premium: '미사용',
+}
+
 export const serverCategories = [
 	'커뮤니티',
 	'IT & 과학',

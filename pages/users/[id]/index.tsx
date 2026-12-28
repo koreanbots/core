@@ -1,4 +1,5 @@
 import { NextPage, NextPageContext } from 'next'
+import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { SnowflakeUtil } from 'discord.js'
@@ -11,7 +12,8 @@ import { checkUserFlag, parseCookie } from '@utils/Tools'
 import { getToken } from '@utils/Csrf'
 
 import NotFound from '../../404'
-import { KoreanbotsEndPoints } from '@utils/Constants'
+import { KoreanbotsEndPoints, manageableUserFlags } from '@utils/Constants'
+import Fetch from '@utils/Fetch'
 import { NextSeo } from 'next-seo'
 import { useRouter } from 'next/router'
 
@@ -24,9 +26,20 @@ const ResponsiveGrid = dynamic(() => import('@components/ResponsiveGrid'))
 const Tag = dynamic(() => import('@components/Tag'))
 const Advertisement = dynamic(() => import('@components/Advertisement'))
 const Tooltip = dynamic(() => import('@components/Tooltip'))
+const Button = dynamic(() => import('@components/Button'))
+const Modal = dynamic(() => import('@components/Modal'))
+const Selects = dynamic(() => import('@components/Form/Selects'))
+const Toggle = dynamic(() => import('@components/Toggle'))
 
-const Users: NextPage<UserProps> = ({ user, data }) => {
+const Users: NextPage<UserProps> = ({ user, data, isOwner, csrfToken, theme }) => {
 	const router = useRouter()
+	const [flagsModal, setFlagsModal] = useState(false)
+	const [staff, setStaff] = useState<boolean>(checkUserFlag(data?.flags, 'staff'))
+	const [selectedFlags, setSelectedFlags] = useState<string[]>(
+		Object.keys(manageableUserFlags).filter((el: keyof typeof manageableUserFlags) =>
+			checkUserFlag(data?.flags, el)
+		)
+	)
 	if (!data?.id) return <NotFound />
 	return (
 		<Container paddingTop className='py-10'>
@@ -112,6 +125,80 @@ const Users: NextPage<UserProps> = ({ user, data }) => {
 								</Link>
 							</div>
 						)}
+						{checkUserFlag(user?.flags, 'staff') && (
+							<div className='mt-4'>
+								<Button onClick={() => setFlagsModal(true)}>
+									<i className='fas fa-flag' /> 플래그 수정
+								</Button>
+								<Modal
+									full
+									header={`${data.username} 플래그 수정하기`}
+									isOpen={flagsModal}
+									dark={theme === 'dark'}
+									onClose={() => setFlagsModal(false)}
+									closeIcon
+								>
+									<div className='text-left'>
+										<p className='mb-3 text-gray-400'>
+											TEAM에게만 표시되는 설정입니다. 유저에게 부여된 플래그를 변경합니다.
+										</p>
+										<Selects
+											options={Object.entries(manageableUserFlags).map(([value, description]) => ({
+												value,
+												label: value,
+												description,
+											}))}
+											handleChange={(value) => setSelectedFlags(value.map((v) => v.value))}
+											handleTouch={() => null}
+											values={selectedFlags}
+											setValues={setSelectedFlags}
+											menuPortalTheme={theme === 'dark' ? 'dark' : 'light'}
+										/>
+										{isOwner && (
+											<>
+												<Divider />
+												<div className='flex items-center'>
+													<div className='grow py-1'>
+														<h3 className='text-lg font-semibold'>staff</h3>
+														<p className='text-gray-400'>
+															TEAM 권한을 부여합니다. 사이트 소유자만 변경할 수 있습니다.
+														</p>
+													</div>
+													<Toggle checked={staff} onChange={() => setStaff(!staff)} />
+												</div>
+											</>
+										)}
+										<div className='mt-4'>
+											<Button
+												disabled={selectedFlags.length === 0}
+												onClick={() => setSelectedFlags([])}
+											>
+												<i className='fas fa-times' /> 모두 지우기
+											</Button>
+											<Button
+												onClick={async () => {
+													const res = await Fetch(`/management/users/${data.id}/flags`, {
+														method: 'PATCH',
+														body: JSON.stringify({
+															flags: selectedFlags,
+															...(isOwner && { staff }),
+															_csrf: csrfToken,
+														}),
+													})
+													if (res.code === 200) {
+														alert('플래그를 변경했습니다.')
+														window.location.reload()
+													} else alert(res.message)
+												}}
+												className='bg-red-500 text-white hover:opacity-80'
+											>
+												<i className='far fa-save' /> 저장
+											</Button>
+										</div>
+									</div>
+								</Modal>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>
@@ -154,6 +241,7 @@ export const getServerSideProps = async (ctx: Context) => {
 		props: {
 			user: (await get.user.load(user)) || {},
 			data,
+			isOwner: !!process.env.OWNER_ID && user === process.env.OWNER_ID,
 			date: Number(SnowflakeUtil.deconstruct(data?.id ?? '0')?.timestamp),
 			csrfToken: getToken(ctx.req, ctx.res),
 		},
@@ -163,6 +251,7 @@ export const getServerSideProps = async (ctx: Context) => {
 interface UserProps {
 	user: User
 	data: User
+	isOwner: boolean
 	csrfToken: string
 	theme: Theme
 }

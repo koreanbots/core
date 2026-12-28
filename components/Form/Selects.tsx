@@ -66,6 +66,7 @@ const Select: React.FC<SelectProps> = ({
 	setValues,
 	handleChange,
 	handleTouch,
+	menuPortalTheme,
 }) => {
 	const onSortEnd = (event: DragEndEvent) => {
 		const { active, over } = event
@@ -87,6 +88,9 @@ const Select: React.FC<SelectProps> = ({
 					styles={{
 						placeholder: (provided) => {
 							return { ...provided, position: 'absolute' }
+						},
+						menuPortal: (provided) => {
+							return { ...provided, zIndex: 9999 }
 						},
 						control: (provided) => {
 							return { ...provided, border: 'none' }
@@ -119,6 +123,12 @@ const Select: React.FC<SelectProps> = ({
 						Option,
 					}}
 					closeMenuOnSelect={false}
+					// a menu inside a modal is clipped by it, so it can be drawn on the body instead;
+					// the theme class is needed there because the body is outside the themed wrapper
+					menuPortalTarget={
+						menuPortalTheme && typeof document !== 'undefined' ? document.body : undefined
+					}
+					classNames={{ menuPortal: () => menuPortalTheme ?? '' }}
 				/>
 			</SortableContext>
 		</DndContext>
@@ -132,6 +142,7 @@ interface SelectProps {
 	setValues: (value: string[]) => void
 	handleChange: (value: Option[]) => void
 	handleTouch: () => void
+	menuPortalTheme?: 'dark' | 'light'
 }
 
 interface Option {

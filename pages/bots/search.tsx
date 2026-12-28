@@ -32,7 +32,7 @@ const SearchComponent: FC<{ data: List<Bot>; query: URLQuery }> = ({ data, query
 					<Paginator
 						totalPage={data.totalPage}
 						currentPage={data.currentPage}
-						pathname='/search'
+						pathname='/bots/search'
 						searchParams={query}
 					/>
 				</>

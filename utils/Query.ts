@@ -838,14 +838,13 @@ async function updateServerFlags(id: string, flags: string[]): Promise<void> {
 	get._rawServer.clear(id)
 }
 
-async function updateUserFlags(id: string, flags: string[], staff?: boolean): Promise<void> {
+async function updateUserFlags(id: string, flags: string[]): Promise<void> {
 	const [row] = await knex('users').select(['flags']).where({ id })
 	if (!row) return
 	const mask = flagsToBitfield(Object.keys(manageableUserFlags), KoreanbotsUserFlags)
-	let updated = (row.flags & ~mask) | (flagsToBitfield(flags, KoreanbotsUserFlags) & mask)
-	if (staff === true) updated |= KoreanbotsUserFlags.staff
-	else if (staff === false) updated &= ~KoreanbotsUserFlags.staff
-	await knex('users').update({ flags: updated }).where({ id })
+	await knex('users')
+		.update({ flags: (row.flags & ~mask) | (flagsToBitfield(flags, KoreanbotsUserFlags) & mask) })
+		.where({ id })
 	get.user.clear(id)
 }
 

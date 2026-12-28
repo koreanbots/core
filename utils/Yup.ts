@@ -500,15 +500,7 @@ function getManageFlagsSchema(flags: string[]): Yup.SchemaOf<ManageFlags> {
 export const ManageBotFlagsSchema = getManageFlagsSchema(Object.keys(manageableBotFlags))
 export const ManageServerFlagsSchema = getManageFlagsSchema(Object.keys(manageableServerFlags))
 
-export const ManageUserFlagsSchema: Yup.SchemaOf<ManageUserFlags> = getManageFlagsSchema(
-	Object.keys(manageableUserFlags)
-).shape({
-	staff: Yup.boolean().notRequired(),
-})
-
-export interface ManageUserFlags extends ManageFlags {
-	staff?: boolean
-}
+export const ManageUserFlagsSchema = getManageFlagsSchema(Object.keys(manageableUserFlags))
 
 export interface ManageFlags {
 	flags: string[]

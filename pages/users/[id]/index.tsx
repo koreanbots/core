@@ -29,12 +29,10 @@ const Tooltip = dynamic(() => import('@components/Tooltip'))
 const Button = dynamic(() => import('@components/Button'))
 const Modal = dynamic(() => import('@components/Modal'))
 const Selects = dynamic(() => import('@components/Form/Selects'))
-const Toggle = dynamic(() => import('@components/Toggle'))
 
-const Users: NextPage<UserProps> = ({ user, data, isOwner, csrfToken, theme }) => {
+const Users: NextPage<UserProps> = ({ user, data, csrfToken, theme }) => {
 	const router = useRouter()
 	const [flagsModal, setFlagsModal] = useState(false)
-	const [staff, setStaff] = useState<boolean>(checkUserFlag(data?.flags, 'staff'))
 	const [selectedFlags, setSelectedFlags] = useState<string[]>(
 		Object.keys(manageableUserFlags).filter((el: keyof typeof manageableUserFlags) =>
 			checkUserFlag(data?.flags, el)
@@ -154,20 +152,6 @@ const Users: NextPage<UserProps> = ({ user, data, isOwner, csrfToken, theme }) =
 											setValues={setSelectedFlags}
 											menuPortalTheme={theme === 'dark' ? 'dark' : 'light'}
 										/>
-										{isOwner && (
-											<>
-												<Divider />
-												<div className='flex items-center'>
-													<div className='grow py-1'>
-														<h3 className='text-lg font-semibold'>staff</h3>
-														<p className='text-gray-400'>
-															TEAM 권한을 부여합니다. 사이트 소유자만 변경할 수 있습니다.
-														</p>
-													</div>
-													<Toggle checked={staff} onChange={() => setStaff(!staff)} />
-												</div>
-											</>
-										)}
 										<div className='mt-4'>
 											<Button
 												disabled={selectedFlags.length === 0}
@@ -179,11 +163,7 @@ const Users: NextPage<UserProps> = ({ user, data, isOwner, csrfToken, theme }) =
 												onClick={async () => {
 													const res = await Fetch(`/management/users/${data.id}/flags`, {
 														method: 'PATCH',
-														body: JSON.stringify({
-															flags: selectedFlags,
-															...(isOwner && { staff }),
-															_csrf: csrfToken,
-														}),
+														body: JSON.stringify({ flags: selectedFlags, _csrf: csrfToken }),
 													})
 													if (res.code === 200) {
 														alert('플래그를 변경했습니다.')
@@ -241,7 +221,6 @@ export const getServerSideProps = async (ctx: Context) => {
 		props: {
 			user: (await get.user.load(user)) || {},
 			data,
-			isOwner: !!process.env.OWNER_ID && user === process.env.OWNER_ID,
 			date: Number(SnowflakeUtil.deconstruct(data?.id ?? '0')?.timestamp),
 			csrfToken: getToken(ctx.req, ctx.res),
 		},
@@ -251,7 +230,6 @@ export const getServerSideProps = async (ctx: Context) => {
 interface UserProps {
 	user: User
 	data: User
-	isOwner: boolean
 	csrfToken: string
 	theme: Theme
 }

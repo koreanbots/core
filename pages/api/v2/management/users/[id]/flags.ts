@@ -6,7 +6,7 @@ import { get, update } from '@utils/Query'
 import ResponseWrapper from '@utils/ResponseWrapper'
 import { checkToken } from '@utils/Csrf'
 import { checkUserFlag } from '@utils/Tools'
-import { ManageUserFlags, ManageUserFlagsSchema } from '@utils/Yup'
+import { ManageFlags, ManageUserFlagsSchema } from '@utils/Yup'
 import { discordLog } from '@utils/DiscordBot'
 import { KoreanbotsEndPoints, manageableUserFlags } from '@utils/Constants'
 
@@ -26,23 +26,10 @@ const UserFlags = RequestHandler().patch(async (req: PatchApiRequest, res) => {
 	if (!validated) return
 	const csrfValidated = checkToken(req, res, validated._csrf)
 	if (!csrfValidated) return
-	const wasStaff = checkUserFlag(target.flags, 'staff')
-	const staff = validated.staff ?? wasStaff
-	if (staff !== wasStaff) {
-		if (!process.env.OWNER_ID || userinfo.id !== process.env.OWNER_ID)
-			return ResponseWrapper(res, { code: 403 })
-		if (target.id === userinfo.id)
-			return ResponseWrapper(res, {
-				code: 400,
-				message: '자신의 staff 플래그는 제거할 수 없습니다.',
-			})
-	}
 	const before = Object.keys(manageableUserFlags).filter((el: keyof typeof manageableUserFlags) =>
 		checkUserFlag(target.flags, el)
 	)
-	if (wasStaff) before.unshift('staff')
-	const after = staff ? ['staff', ...validated.flags] : validated.flags
-	await update.userFlags(target.id, validated.flags, staff !== wasStaff ? staff : undefined)
+	await update.userFlags(target.id, validated.flags)
 	await discordLog(
 		'USER/FLAGS',
 		userinfo.id,
@@ -52,7 +39,7 @@ const UserFlags = RequestHandler().patch(async (req: PatchApiRequest, res) => {
 			)}))`
 		),
 		null,
-		`${before.join(', ') || 'none'} → ${after.join(', ') || 'none'}`
+		`${before.join(', ') || 'none'} → ${validated.flags.join(', ') || 'none'}`
 	)
 	return ResponseWrapper(res, { code: 200 })
 })
@@ -61,7 +48,7 @@ interface PatchApiRequest extends NextApiRequest {
 	query: {
 		id: string
 	}
-	body: ManageUserFlags
+	body: ManageFlags
 }
 
 export default UserFlags

@@ -363,9 +363,10 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 							</div>
 							<div className='py-1 lg:mr-2 lg:w-1/2'>
 								<Selects
-									options={Object.entries(manageableServerFlags).map(([value, label]) => ({
+									options={Object.entries(manageableServerFlags).map(([value, description]) => ({
 										value,
-										label,
+										label: value,
+										description,
 									}))}
 									handleChange={(value) => setSelectedFlags(value.map((v) => v.value))}
 									handleTouch={() => null}

@@ -732,9 +732,10 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 							</div>
 							<div className='py-1 lg:mr-2 lg:w-1/2'>
 								<Selects
-									options={Object.entries(manageableBotFlags).map(([value, label]) => ({
+									options={Object.entries(manageableBotFlags).map(([value, description]) => ({
 										value,
-										label,
+										label: value,
+										description,
 									}))}
 									handleChange={(value) => setSelectedFlags(value.map((v) => v.value))}
 									handleTouch={() => null}

@@ -174,22 +174,23 @@ export const manageableStates = {
 	blocked: '관리자 강제 삭제',
 }
 
-// flags a staff member can set by hand; verified and discord_partnered come from Discord
+// flags a staff member can set by hand, with the description shown in the select;
+// verified and discord_partnered come from Discord
 export const manageableBotFlags = {
-	official: '공식 (official)',
-	reserved: '예약 (reserved)',
-	trusted: '신뢰 (trusted)',
-	partnered: '파트너 (partnered)',
-	premium: '프리미엄 (premium)',
-	hackerthon: '해커톤 (hackerthon)',
-	private: '특수목적 (private)',
+	official: '미사용',
+	reserved: '미사용',
+	trusted: '신뢰된 봇',
+	partnered: '파트너 봇',
+	premium: '미사용',
+	hackerthon: '해커톤 수상작',
+	private: '특수목적 봇',
 }
 
 export const manageableServerFlags = {
-	official: '공식 (official)',
-	reserved: '예약 (reserved)',
-	trusted: '신뢰 (trusted)',
-	partnered: '파트너 (partnered)',
+	official: '미사용',
+	reserved: '미사용',
+	trusted: '신뢰된 서버',
+	partnered: '파트너 서버',
 }
 
 export const serverCategories = [

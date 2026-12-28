@@ -708,7 +708,7 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 							<Button
 								disabled={selectedState === state}
 								onClick={async () => {
-									const res = await Fetch(`/bots/${bot.id}/state`, {
+									const res = await Fetch(`/management/bots/${bot.id}/state`, {
 										method: 'PATCH',
 										body: JSON.stringify({ state: selectedState, _csrf: csrfToken }),
 									})
@@ -748,7 +748,7 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 							<Button
 								disabled={!flagsChanged}
 								onClick={async () => {
-									const res = await Fetch(`/bots/${bot.id}/flags`, {
+									const res = await Fetch(`/management/bots/${bot.id}/flags`, {
 										method: 'PATCH',
 										body: JSON.stringify({ flags: selectedFlags, _csrf: csrfToken }),
 									})

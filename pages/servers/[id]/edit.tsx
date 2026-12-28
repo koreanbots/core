@@ -339,7 +339,7 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 							<Button
 								disabled={selectedState === state}
 								onClick={async () => {
-									const res = await Fetch(`/servers/${server.id}/state`, {
+									const res = await Fetch(`/management/servers/${server.id}/state`, {
 										method: 'PATCH',
 										body: JSON.stringify({ state: selectedState, _csrf: csrfToken }),
 									})
@@ -379,7 +379,7 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 							<Button
 								disabled={!flagsChanged}
 								onClick={async () => {
-									const res = await Fetch(`/servers/${server.id}/flags`, {
+									const res = await Fetch(`/management/servers/${server.id}/flags`, {
 										method: 'PATCH',
 										body: JSON.stringify({ flags: selectedFlags, _csrf: csrfToken }),
 									})

@@ -37,7 +37,7 @@ const BotFlags = RequestHandler().patch(async (req: PatchApiRequest, res) => {
 			`${bot.name} - <@${bot.id}> ([${bot.id}](${KoreanbotsEndPoints.URL.bot(bot.id)}))`
 		),
 		null,
-		`${before.join(', ') || '-'} → ${validated.flags.join(', ') || '-'}`
+		`${before.join(', ') || 'none'} → ${validated.flags.join(', ') || 'none'}`
 	)
 	return ResponseWrapper(res, { code: 200 })
 })

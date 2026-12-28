@@ -37,7 +37,7 @@ const ServerFlags = RequestHandler().patch(async (req: PatchApiRequest, res) => 
 			`${server.name} - [${server.id}](${KoreanbotsEndPoints.URL.server(server.id)})`
 		),
 		null,
-		`${before.join(', ') || '-'} → ${validated.flags.join(', ') || '-'}`
+		`${before.join(', ') || 'none'} → ${validated.flags.join(', ') || 'none'}`
 	)
 	return ResponseWrapper(res, { code: 200 })
 })

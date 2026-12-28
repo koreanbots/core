@@ -29,10 +29,8 @@ const UserFlags = RequestHandler().patch(async (req: PatchApiRequest, res) => {
 	const wasStaff = checkUserFlag(target.flags, 'staff')
 	const staff = validated.staff ?? wasStaff
 	if (staff !== wasStaff) {
-		// only the site owner may change the staff flag
 		if (!process.env.OWNER_ID || userinfo.id !== process.env.OWNER_ID)
 			return ResponseWrapper(res, { code: 403 })
-		// the owner could not get back into the staff panel to undo this
 		if (target.id === userinfo.id)
 			return ResponseWrapper(res, {
 				code: 400,
@@ -44,7 +42,7 @@ const UserFlags = RequestHandler().patch(async (req: PatchApiRequest, res) => {
 	)
 	if (wasStaff) before.unshift('staff')
 	const after = staff ? ['staff', ...validated.flags] : validated.flags
-	await update.userFlags(target.id, validated.flags, staff)
+	await update.userFlags(target.id, validated.flags, staff !== wasStaff ? staff : undefined)
 	await discordLog(
 		'USER/FLAGS',
 		userinfo.id,

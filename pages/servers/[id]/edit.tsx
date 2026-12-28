@@ -301,8 +301,8 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 			{checkUserFlag(user.flags, 'staff') && (
 				<div className='py-4'>
 					<Divider />
-					<h2 className='pb-2 text-2xl font-semibold'>스태프 구역</h2>
-					<p className='mb-3 text-gray-400'>스태프에게만 표시되는 설정입니다.</p>
+					<h2 className='pb-2 text-2xl font-semibold'>TEAM 구역</h2>
+					<p className='mb-3 text-gray-400'>TEAM에게만 표시되는 설정입니다.</p>
 					<Segment>
 						<div className='items-center lg:flex'>
 							<div className='grow py-1'>

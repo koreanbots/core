@@ -791,6 +791,20 @@ async function updateState(id: string, type: 'bots' | 'servers', state: string):
 	}
 }
 
+async function updateBotStats(
+	id: string,
+	servers: number | null,
+	shards: number | null
+): Promise<void> {
+	const data = {
+		...(typeof servers === 'number' && { servers }),
+		...(typeof shards === 'number' && { shards }),
+	}
+	if (Object.keys(data).length === 0) return
+	await knex('bots').update(data).where({ id })
+	get.bot.clear(id)
+}
+
 function flagsToBitfield(
 	flags: string[],
 	type: typeof BotFlags | typeof ServerFlags | typeof KoreanbotsUserFlags
@@ -1564,6 +1578,7 @@ export const update = {
 		return updateState(id, 'servers', state)
 	},
 	botFlags: updateBotFlags,
+	botStats: updateBotStats,
 	serverFlags: updateServerFlags,
 	userFlags: updateUserFlags,
 	webhook: updateWebhook,

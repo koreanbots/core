@@ -22,6 +22,7 @@ import {
 	botCategories,
 	botCategoryDescription,
 	botEnforcements,
+	botStatLimits,
 	library,
 	manageableBotFlags,
 	manageableStates,
@@ -63,6 +64,7 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 	)
 	const [flags, setFlags] = useState<string[]>(currentFlags)
 	const [selectedFlags, setSelectedFlags] = useState<string[]>(currentFlags)
+	const [stats, setStats] = useState({ servers: bot?.servers, shards: bot?.shards })
 	const flagsChanged = [...flags].sort().join() !== [...selectedFlags].sort().join()
 	const router = useRouter()
 
@@ -764,6 +766,37 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 							>
 								<i className='far fa-save' /> 저장
 							</Button>
+						</div>
+						<Divider />
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>서버 수 · 샤드 수 제한 해제</h3>
+								<p className='text-gray-400'>
+									봇은 서버 수 1만·100만, 샤드 수 200의 제한을 스스로 넘길 수 없습니다. 해제하면 해당
+									값으로 저장됩니다.
+								</p>
+							</div>
+							{Object.entries(botStatLimits).map(([limit, { field, value, label }]) => (
+								<Button
+									key={limit}
+									disabled={stats[field] >= value}
+									onClick={async () => {
+										const res = await Fetch(`/management/bots/${bot.id}/limit`, {
+											method: 'PATCH',
+											body: JSON.stringify({ limit, _csrf: csrfToken }),
+										})
+										if (res.code === 200) {
+											setStats({ ...stats, [field]: value })
+											alert('제한을 해제했습니다.')
+										} else alert(res.message)
+									}}
+									className={`h-10 bg-red-500 text-white ${
+										stats[field] >= value ? 'opacity-80' : 'hover:opacity-80'
+									}`}
+								>
+									<i className='fas fa-unlock' /> {label}
+								</Button>
+							))}
 						</div>
 					</Segment>
 				</div>

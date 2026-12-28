@@ -190,6 +190,12 @@ export const manageableServerFlags = {
 	partnered: '파트너 서버',
 }
 
+export const botStatLimits = {
+	servers_10k: { field: 'servers', value: 10000, label: '서버 1만' },
+	servers_1m: { field: 'servers', value: 1000000, label: '서버 100만' },
+	shards_200: { field: 'shards', value: 200, label: '샤드 200' },
+} as const
+
 export const manageableUserFlags = {
 	bughunter: '버그 헌터',
 	botreviewer: '봇 심사자 (로그인할 때 역할에 맞춰 다시 설정됨)',

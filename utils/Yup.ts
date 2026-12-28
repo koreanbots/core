@@ -4,6 +4,7 @@ import { ListType } from '@types'
 import {
 	botCategories,
 	botEnforcements,
+	botStatLimits,
 	library,
 	reportCats,
 	reservedVanityBypass,
@@ -472,6 +473,18 @@ export const ManageStateSchema: Yup.SchemaOf<ManageState> = Yup.object({
 
 export interface ManageState {
 	state: string
+	_csrf: string
+}
+
+export const ManageBotLimitSchema: Yup.SchemaOf<ManageBotLimit> = Yup.object({
+	limit: Yup.string()
+		.oneOf(Object.keys(botStatLimits), '올바르지 않은 제한입니다.')
+		.required('제한은 필수 항목입니다.'),
+	_csrf: Yup.string().required(),
+})
+
+export interface ManageBotLimit {
+	limit: string
 	_csrf: string
 }
 

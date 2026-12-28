@@ -167,15 +167,12 @@ export const botCategoryIcon = {
 	마인크래프트: 'fas fa-cubes',
 }
 
-// states a staff member can set by hand; other states are left to the code that sets them
 export const manageableStates = {
 	ok: '정상',
 	reported: '신고 접수',
 	blocked: '관리자 강제 삭제',
 }
 
-// flags a staff member can set by hand, with the description shown in the select;
-// verified and discord_partnered come from Discord
 export const manageableBotFlags = {
 	official: '미사용',
 	reserved: '미사용',
@@ -193,8 +190,6 @@ export const manageableServerFlags = {
 	partnered: '파트너 서버',
 }
 
-// staff is left out on purpose so it can only be granted in the database;
-// botreviewer is also synced from the main guild's reviewer role on every login
 export const manageableUserFlags = {
 	bughunter: '버그 헌터',
 	botreviewer: '봇 심사자 (로그인할 때 역할에 맞춰 다시 설정됨)',

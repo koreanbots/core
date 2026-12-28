@@ -802,8 +802,6 @@ async function updateBotFlags(id: string, flags: string[]): Promise<void> {
 	const [row] = await knex('bots').select(['flags']).where({ id })
 	if (!row) return
 	const mask = flagsToBitfield(Object.keys(manageableBotFlags), BotFlags)
-	// trusted and partnered live in their own columns and getBot adds the bits on load,
-	// so the stored bits are always cleared
 	const stored = flags.filter((el) => !['trusted', 'partnered'].includes(el))
 	await knex('bots')
 		.update({
@@ -826,9 +824,6 @@ async function updateServerFlags(id: string, flags: string[]): Promise<void> {
 	get._rawServer.clear(id)
 }
 
-/**
- * @param staff leave undefined to keep the staff flag as it is
- */
 async function updateUserFlags(id: string, flags: string[], staff?: boolean): Promise<void> {
 	const [row] = await knex('users').select(['flags']).where({ id })
 	if (!row) return

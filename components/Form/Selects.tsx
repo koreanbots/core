@@ -123,8 +123,6 @@ const Select: React.FC<SelectProps> = ({
 						Option,
 					}}
 					closeMenuOnSelect={false}
-					// a menu inside a modal is clipped by it, so it can be drawn on the body instead;
-					// the theme class is needed there because the body is outside the themed wrapper
 					menuPortalTarget={
 						menuPortalTheme && typeof document !== 'undefined' ? document.body : undefined
 					}

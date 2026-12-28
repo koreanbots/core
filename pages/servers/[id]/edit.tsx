@@ -57,7 +57,6 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 }) => {
 	const [data, setData] = useState(null)
 	const [deleteModal, setDeleteModal] = useState(false)
-	// unreachable is derived from a stored ok state
 	const storedState = server?.state === 'unreachable' ? 'ok' : server?.state
 	const [state, setState] = useState<string>(storedState)
 	const [selectedState, setSelectedState] = useState<string>(storedState)

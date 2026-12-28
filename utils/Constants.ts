@@ -167,6 +167,13 @@ export const botCategoryIcon = {
 	마인크래프트: 'fas fa-cubes',
 }
 
+// states a staff member can set by hand; other states are left to the code that sets them
+export const manageableStates = {
+	ok: '정상',
+	reported: '신고 접수',
+	blocked: '관리자 강제 삭제',
+}
+
 export const serverCategories = [
 	'커뮤니티',
 	'IT & 과학',

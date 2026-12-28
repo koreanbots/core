@@ -8,6 +8,7 @@ import {
 	reportCats,
 	reservedVanityBypass,
 	serverCategories,
+	manageableStates,
 } from '@utils/Constants'
 import { HTTPProtocol, ID, Prefix, reservedVanity, Url, Vanity } from '@utils/Regex'
 
@@ -457,6 +458,18 @@ export interface EditBotOwner {
 	owners: string[]
 	_csrf: string
 	_captcha: string
+}
+
+export const ManageStateSchema: Yup.SchemaOf<ManageState> = Yup.object({
+	state: Yup.string()
+		.oneOf(Object.keys(manageableStates), '올바르지 않은 상태입니다.')
+		.required('상태는 필수 항목입니다.'),
+	_csrf: Yup.string().required(),
+})
+
+export interface ManageState {
+	state: string
+	_csrf: string
 }
 
 export default Yup

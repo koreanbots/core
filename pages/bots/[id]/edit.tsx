@@ -18,7 +18,13 @@ import {
 	redirectTo,
 } from '@utils/Tools'
 import { ManageBot, getManageBotSchema } from '@utils/Yup'
-import { botCategories, botCategoryDescription, botEnforcements, library } from '@utils/Constants'
+import {
+	botCategories,
+	botCategoryDescription,
+	botEnforcements,
+	library,
+	manageableStates,
+} from '@utils/Constants'
 import { Bot, Theme, User } from '@types'
 import { getToken } from '@utils/Csrf'
 import Fetch from '@utils/Fetch'
@@ -49,6 +55,8 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 	const [adminModal, setAdminModal] = useState(false)
 	const [transferModal, setTransferModal] = useState(false)
 	const [deleteModal, setDeleteModal] = useState(false)
+	const [state, setState] = useState<string>(bot?.state)
+	const [selectedState, setSelectedState] = useState<string>(bot?.state)
 	const router = useRouter()
 
 	async function submitBot(value: ManageBot) {
@@ -660,6 +668,54 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 									)}
 								</Formik>
 							</Modal>
+						</div>
+					</Segment>
+				</div>
+			)}
+			{checkUserFlag(user.flags, 'staff') && (
+				<div className='py-4'>
+					<Divider />
+					<h2 className='pb-2 text-2xl font-semibold'>스태프 구역</h2>
+					<p className='mb-3 text-gray-400'>스태프에게만 표시되는 설정입니다.</p>
+					<Segment>
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>상태 변경</h3>
+								<p className='text-gray-400'>
+									봇의 상태를 변경합니다. 현재 상태: {manageableStates[state] ?? state}
+								</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/4'>
+								<Select
+									options={Object.entries(manageableStates).map(([value, label]) => ({
+										value,
+										label,
+									}))}
+									handleChange={({ value }) => setSelectedState(value)}
+									handleTouch={() => null}
+									value={
+										manageableStates[state] && { value: state, label: manageableStates[state] }
+									}
+								/>
+							</div>
+							<Button
+								disabled={selectedState === state}
+								onClick={async () => {
+									const res = await Fetch(`/bots/${bot.id}/state`, {
+										method: 'PATCH',
+										body: JSON.stringify({ state: selectedState, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setState(selectedState)
+										alert('상태를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									selectedState === state ? 'opacity-80' : 'hover:opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
 						</div>
 					</Segment>
 				</div>

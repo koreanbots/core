@@ -779,6 +779,15 @@ async function updatedServer(id: string, data: ManageServer) {
 	return 1
 }
 
+async function updateState(id: string, type: 'bots' | 'servers', state: string): Promise<void> {
+	await knex(type).update({ state }).where({ id })
+	if (type === 'bots') get.bot.clear(id)
+	else {
+		get.server.clear(id)
+		get._rawServer.clear(id)
+	}
+}
+
 /**
  * @returns 1 - Limit of 100k servers
  * @returns 2 - Limit of 10M servers
@@ -1500,6 +1509,12 @@ export const update = {
 	server: updatedServer,
 	botOwners: (id: string, owners: string[]) => {
 		return updateOwners(id, owners, 'bot')
+	},
+	botState: (id: string, state: string) => {
+		return updateState(id, 'bots', state)
+	},
+	serverState: (id: string, state: string) => {
+		return updateState(id, 'servers', state)
 	},
 	webhook: updateWebhook,
 	denyBotSubmission,

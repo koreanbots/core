@@ -17,7 +17,7 @@ import {
 	redirectTo,
 } from '@utils/Tools'
 import { ManageServer, ManageServerSchema } from '@utils/Yup'
-import { serverCategories, ServerIntroList } from '@utils/Constants'
+import { manageableStates, serverCategories, ServerIntroList } from '@utils/Constants'
 import { Server, Theme, User } from '@types'
 import { getToken } from '@utils/Csrf'
 import Fetch from '@utils/Fetch'
@@ -31,6 +31,7 @@ const Redirect = dynamic(() => import('@components/Redirect'))
 const TextArea = dynamic(() => import('@components/Form/TextArea'))
 const Segment = dynamic(() => import('@components/Segment'))
 const Markdown = dynamic(() => import('@components/Markdown'))
+const Select = dynamic(() => import('@components/Form/Select'))
 const Selects = dynamic(() => import('@components/Form/Selects'))
 const Button = dynamic(() => import('@components/Button'))
 const Container = dynamic(() => import('@components/Container'))
@@ -50,6 +51,10 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 }) => {
 	const [data, setData] = useState(null)
 	const [deleteModal, setDeleteModal] = useState(false)
+	// unreachable is derived from a stored ok state
+	const storedState = server?.state === 'unreachable' ? 'ok' : server?.state
+	const [state, setState] = useState<string>(storedState)
+	const [selectedState, setSelectedState] = useState<string>(storedState)
 	const router = useRouter()
 
 	async function submitServer(value: ManageServer) {
@@ -289,6 +294,54 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 									)}
 								</Formik>
 							</Modal>
+						</div>
+					</Segment>
+				</div>
+			)}
+			{checkUserFlag(user.flags, 'staff') && (
+				<div className='py-4'>
+					<Divider />
+					<h2 className='pb-2 text-2xl font-semibold'>스태프 구역</h2>
+					<p className='mb-3 text-gray-400'>스태프에게만 표시되는 설정입니다.</p>
+					<Segment>
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>상태 변경</h3>
+								<p className='text-gray-400'>
+									서버의 상태를 변경합니다. 현재 상태: {manageableStates[state] ?? state}
+								</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/4'>
+								<Select
+									options={Object.entries(manageableStates).map(([value, label]) => ({
+										value,
+										label,
+									}))}
+									handleChange={({ value }) => setSelectedState(value)}
+									handleTouch={() => null}
+									value={
+										manageableStates[state] && { value: state, label: manageableStates[state] }
+									}
+								/>
+							</div>
+							<Button
+								disabled={selectedState === state}
+								onClick={async () => {
+									const res = await Fetch(`/servers/${server.id}/state`, {
+										method: 'PATCH',
+										body: JSON.stringify({ state: selectedState, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setState(selectedState)
+										alert('상태를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									selectedState === state ? 'opacity-80' : 'hover:opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
 						</div>
 					</Segment>
 				</div>

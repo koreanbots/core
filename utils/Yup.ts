@@ -8,6 +8,8 @@ import {
 	reportCats,
 	reservedVanityBypass,
 	serverCategories,
+	manageableBotFlags,
+	manageableServerFlags,
 	manageableStates,
 } from '@utils/Constants'
 import { HTTPProtocol, ID, Prefix, reservedVanity, Url, Vanity } from '@utils/Regex'
@@ -469,6 +471,23 @@ export const ManageStateSchema: Yup.SchemaOf<ManageState> = Yup.object({
 
 export interface ManageState {
 	state: string
+	_csrf: string
+}
+
+function getManageFlagsSchema(flags: string[]): Yup.SchemaOf<ManageFlags> {
+	return Yup.object({
+		flags: Yup.array(Yup.string().oneOf(flags, '올바르지 않은 플래그입니다.'))
+			.unique('플래그는 중복될 수 없습니다.')
+			.required('플래그는 필수 항목입니다.'),
+		_csrf: Yup.string().required(),
+	})
+}
+
+export const ManageBotFlagsSchema = getManageFlagsSchema(Object.keys(manageableBotFlags))
+export const ManageServerFlagsSchema = getManageFlagsSchema(Object.keys(manageableServerFlags))
+
+export interface ManageFlags {
+	flags: string[]
 	_csrf: string
 }
 

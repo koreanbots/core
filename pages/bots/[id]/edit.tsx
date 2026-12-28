@@ -23,6 +23,7 @@ import {
 	botCategoryDescription,
 	botEnforcements,
 	library,
+	manageableBotFlags,
 	manageableStates,
 } from '@utils/Constants'
 import { Bot, Theme, User } from '@types'
@@ -57,6 +58,12 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 	const [deleteModal, setDeleteModal] = useState(false)
 	const [state, setState] = useState<string>(bot?.state)
 	const [selectedState, setSelectedState] = useState<string>(bot?.state)
+	const currentFlags = Object.keys(manageableBotFlags).filter(
+		(el: keyof typeof manageableBotFlags) => checkBotFlag(bot?.flags, el)
+	)
+	const [flags, setFlags] = useState<string[]>(currentFlags)
+	const [selectedFlags, setSelectedFlags] = useState<string[]>(currentFlags)
+	const flagsChanged = [...flags].sort().join() !== [...selectedFlags].sort().join()
 	const router = useRouter()
 
 	async function submitBot(value: ManageBot) {
@@ -712,6 +719,46 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 								}}
 								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
 									selectedState === state ? 'opacity-80' : 'hover:opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
+						</div>
+						<Divider />
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>플래그 변경</h3>
+								<p className='text-gray-400'>봇에 부여된 플래그를 변경합니다.</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/2'>
+								<Selects
+									options={Object.entries(manageableBotFlags).map(([value, label]) => ({
+										value,
+										label,
+									}))}
+									handleChange={(value) => setSelectedFlags(value.map((v) => v.value))}
+									handleTouch={() => null}
+									values={selectedFlags}
+									setValues={setSelectedFlags}
+								/>
+							</div>
+							<Button disabled={selectedFlags.length === 0} onClick={() => setSelectedFlags([])}>
+								<i className='fas fa-times' /> 모두 지우기
+							</Button>
+							<Button
+								disabled={!flagsChanged}
+								onClick={async () => {
+									const res = await Fetch(`/bots/${bot.id}/flags`, {
+										method: 'PATCH',
+										body: JSON.stringify({ flags: selectedFlags, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setFlags(selectedFlags)
+										alert('플래그를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									flagsChanged ? 'hover:opacity-80' : 'opacity-80'
 								}`}
 							>
 								<i className='far fa-save' /> 저장

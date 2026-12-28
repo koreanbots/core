@@ -28,6 +28,8 @@ import {
 	botCategories,
 	DiscordEnpoints,
 	imageSafeHost,
+	manageableBotFlags,
+	manageableServerFlags,
 	serverCategories,
 	SpecialEndPoints,
 	VOTE_COOLDOWN,
@@ -788,6 +790,38 @@ async function updateState(id: string, type: 'bots' | 'servers', state: string):
 	}
 }
 
+function flagsToBitfield(flags: string[], type: typeof BotFlags | typeof ServerFlags): number {
+	return flags.reduce((acc, el) => acc | (type[el] ?? 0), 0)
+}
+
+async function updateBotFlags(id: string, flags: string[]): Promise<void> {
+	const [row] = await knex('bots').select(['flags']).where({ id })
+	if (!row) return
+	const mask = flagsToBitfield(Object.keys(manageableBotFlags), BotFlags)
+	// trusted and partnered live in their own columns and getBot adds the bits on load,
+	// so the stored bits are always cleared
+	const stored = flags.filter((el) => !['trusted', 'partnered'].includes(el))
+	await knex('bots')
+		.update({
+			flags: (row.flags & ~mask) | (flagsToBitfield(stored, BotFlags) & mask),
+			trusted: flags.includes('trusted'),
+			partnered: flags.includes('partnered'),
+		})
+		.where({ id })
+	get.bot.clear(id)
+}
+
+async function updateServerFlags(id: string, flags: string[]): Promise<void> {
+	const [row] = await knex('servers').select(['flags']).where({ id })
+	if (!row) return
+	const mask = flagsToBitfield(Object.keys(manageableServerFlags), ServerFlags)
+	await knex('servers')
+		.update({ flags: (row.flags & ~mask) | (flagsToBitfield(flags, ServerFlags) & mask) })
+		.where({ id })
+	get.server.clear(id)
+	get._rawServer.clear(id)
+}
+
 /**
  * @returns 1 - Limit of 100k servers
  * @returns 2 - Limit of 10M servers
@@ -1516,6 +1550,8 @@ export const update = {
 	serverState: (id: string, state: string) => {
 		return updateState(id, 'servers', state)
 	},
+	botFlags: updateBotFlags,
+	serverFlags: updateServerFlags,
 	webhook: updateWebhook,
 	denyBotSubmission,
 	approveBotSubmission,

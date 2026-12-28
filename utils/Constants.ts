@@ -174,6 +174,24 @@ export const manageableStates = {
 	blocked: '관리자 강제 삭제',
 }
 
+// flags a staff member can set by hand; verified and discord_partnered come from Discord
+export const manageableBotFlags = {
+	official: '공식 (official)',
+	reserved: '예약 (reserved)',
+	trusted: '신뢰 (trusted)',
+	partnered: '파트너 (partnered)',
+	premium: '프리미엄 (premium)',
+	hackerthon: '해커톤 (hackerthon)',
+	private: '특수목적 (private)',
+}
+
+export const manageableServerFlags = {
+	official: '공식 (official)',
+	reserved: '예약 (reserved)',
+	trusted: '신뢰 (trusted)',
+	partnered: '파트너 (partnered)',
+}
+
 export const serverCategories = [
 	'커뮤니티',
 	'IT & 과학',

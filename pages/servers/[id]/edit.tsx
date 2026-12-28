@@ -9,6 +9,7 @@ import { getJosaPicker } from 'josa'
 
 import { get } from '@utils/Query'
 import {
+	checkServerFlag,
 	checkUserFlag,
 	cleanObject,
 	getRandom,
@@ -17,7 +18,12 @@ import {
 	redirectTo,
 } from '@utils/Tools'
 import { ManageServer, ManageServerSchema } from '@utils/Yup'
-import { manageableStates, serverCategories, ServerIntroList } from '@utils/Constants'
+import {
+	manageableServerFlags,
+	manageableStates,
+	serverCategories,
+	ServerIntroList,
+} from '@utils/Constants'
 import { Server, Theme, User } from '@types'
 import { getToken } from '@utils/Csrf'
 import Fetch from '@utils/Fetch'
@@ -55,6 +61,12 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 	const storedState = server?.state === 'unreachable' ? 'ok' : server?.state
 	const [state, setState] = useState<string>(storedState)
 	const [selectedState, setSelectedState] = useState<string>(storedState)
+	const currentFlags = Object.keys(manageableServerFlags).filter(
+		(el: keyof typeof manageableServerFlags) => checkServerFlag(server?.flags, el)
+	)
+	const [flags, setFlags] = useState<string[]>(currentFlags)
+	const [selectedFlags, setSelectedFlags] = useState<string[]>(currentFlags)
+	const flagsChanged = [...flags].sort().join() !== [...selectedFlags].sort().join()
 	const router = useRouter()
 
 	async function submitServer(value: ManageServer) {
@@ -338,6 +350,46 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 								}}
 								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
 									selectedState === state ? 'opacity-80' : 'hover:opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
+						</div>
+						<Divider />
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>플래그 변경</h3>
+								<p className='text-gray-400'>서버에 부여된 플래그를 변경합니다.</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/2'>
+								<Selects
+									options={Object.entries(manageableServerFlags).map(([value, label]) => ({
+										value,
+										label,
+									}))}
+									handleChange={(value) => setSelectedFlags(value.map((v) => v.value))}
+									handleTouch={() => null}
+									values={selectedFlags}
+									setValues={setSelectedFlags}
+								/>
+							</div>
+							<Button disabled={selectedFlags.length === 0} onClick={() => setSelectedFlags([])}>
+								<i className='fas fa-times' /> 모두 지우기
+							</Button>
+							<Button
+								disabled={!flagsChanged}
+								onClick={async () => {
+									const res = await Fetch(`/servers/${server.id}/flags`, {
+										method: 'PATCH',
+										body: JSON.stringify({ flags: selectedFlags, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setFlags(selectedFlags)
+										alert('플래그를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									flagsChanged ? 'hover:opacity-80' : 'opacity-80'
 								}`}
 							>
 								<i className='far fa-save' /> 저장

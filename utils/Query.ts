@@ -1122,6 +1122,7 @@ export async function getNotificationsByUserId(userId: string) {
 
 // Private APIs
 
+/* 현재 대기중인 심사 목록 */
 async function getBotSubmitList() {
 	const res = await knex('submitted').select(['id', 'date']).where({ state: 0 })
 	return await Promise.all(
@@ -1129,17 +1130,18 @@ async function getBotSubmitList() {
 	)
 }
 
-async function getBotSubmitHistory(id: string): Promise<SubmittedBot[]> {
-	const res = await knex('submitted').select(['id', 'date']).where({ id })
+async function getBotSubmitListByUser(id: string): Promise<SubmittedBot[]> {
+	const res = await knex('submitted').select(['id', 'date']).where({
+		owner: id,
+		state: 0,
+	})
 	return await Promise.all(
 		res.map((b) => get.botSubmit.load(JSON.stringify({ id: b.id, date: b.date })))
 	)
 }
 
-async function getBotSubmitHistoryByUser(id: string): Promise<SubmittedBot[]> {
-	const res = await knex('submitted').select(['id', 'date']).where({
-		owner: id,
-	})
+async function getBotSubmitHistory(id: string): Promise<SubmittedBot[]> {
+	const res = await knex('submitted').select(['id', 'date']).where({ id })
 	return await Promise.all(
 		res.map((b) => get.botSubmit.load(JSON.stringify({ id: b.id, date: b.date })))
 	)
@@ -1470,6 +1472,7 @@ const _get = {
 	BotAuthorization,
 	ServerAuthorization,
 	botSubmitList: getBotSubmitList,
+	botSubmitListByUser: getBotSubmitListByUser,
 	botSubmitHistory: getBotSubmitHistory,
 	botSubmitStrikes: getBotSubmitStrikes,
 	serverOwners: fetchServerOwners,

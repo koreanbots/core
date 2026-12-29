@@ -39,7 +39,7 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 
 	useEffect(() => {
 		setData(null)
-		setLoading(false)
+		setLoading(query.length >= 2)
 		if (query.length < 2) return
 		const timeout = setTimeout(async () => {
 			try {
@@ -51,7 +51,6 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 			}
 			abortController.current = new AbortController()
 			const { signal } = abortController.current
-			setLoading(true)
 			let res: ResponseProps<ListAll>
 			try {
 				res = await Fetch<ListAll>(`/search/all?q=${encodeURIComponent(query)}`, { signal })

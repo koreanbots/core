@@ -323,16 +323,17 @@ async function getBotList(type: ListType, page = 1, query?: string): Promise<Lis
 			.select(['id'])
 	} else if (type === 'SEARCH') {
 		if (!query) throw new Error('쿼리가 누락되었습니다.')
+		const search = `${query}*`
 		count = (
 			await knex.raw(
 				'SELECT count(*) FROM bots WHERE `state` = "ok" AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode)',
-				[decodeURI(query) + '*']
+				[search]
 			)
 		)[0][0]['count(*)']
 		res = (
 			await knex.raw(
 				'SELECT id, votes, MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) as relevance FROM bots WHERE `state` = "ok" AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) ORDER BY relevance DESC, votes DESC LIMIT 8 OFFSET ?',
-				[decodeURI(query) + '*', decodeURI(query) + '*', ((page ? Number(page) : 1) - 1) * 8]
+				[search, search, ((page ? Number(page) : 1) - 1) * 8]
 			)
 		)[0]
 	} else {
@@ -413,21 +414,17 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 			.select(['id'])
 	} else if (type === 'SEARCH') {
 		if (!query) throw new Error('쿼리가 누락되었습니다.')
+		const search = `${query}*`
 		count = (
 			await knex.raw(
 				'SELECT count(*) FROM servers WHERE `state` = "ok" AND last_updated >= ? AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode)',
-				[updatedSince, decodeURI(query) + '*']
+				[updatedSince, search]
 			)
 		)[0][0]['count(*)']
 		res = (
 			await knex.raw(
 				'SELECT id, votes, MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) as relevance FROM servers WHERE `state` = "ok" AND last_updated >= ? AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) ORDER BY relevance DESC, votes DESC LIMIT 8 OFFSET ?',
-				[
-					decodeURI(query) + '*',
-					updatedSince,
-					decodeURI(query) + '*',
-					((page ? Number(page) : 1) - 1) * 8,
-				]
+				[search, updatedSince, search, ((page ? Number(page) : 1) - 1) * 8]
 			)
 		)[0]
 	} else {

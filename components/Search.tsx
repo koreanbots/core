@@ -22,13 +22,11 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 	const [query, setQuery] = useState('')
 	const [recentSearch, setRecentSearch] = useState([])
 	const [data, setData] = useState<ResponseProps<ListAll>>(null)
-	const [loading, setLoading] = useState(false)
-	const abortController = useRef(null)
 	const [hidden, setHidden] = useState(true)
+	const loading = query.length >= 2 && !data
 	useEffect(() => {
 		setQuery('')
 		setData(null)
-		setLoading(false)
 		try {
 			setRecentSearch(JSON.parse(localStorage.recentSearch))
 		} catch {
@@ -38,39 +36,17 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 	useOutsideClick(ref, () => setHidden(true))
 
 	useEffect(() => {
-		if (query.length < 2) {
-			setData(null)
-			return
-		}
+		if (query.length < 2) return
+		const controller = new AbortController()
 		const timeout = setTimeout(async () => {
-			setData(null)
-			try {
-				if (abortController.current) {
-					abortController.current.abort()
-				}
-			} catch (e) {
-				return null
-			}
-			abortController.current = new AbortController()
-			if (query.length > 1) setLoading(true)
 			const res = await Fetch<ListAll>(`/search/all?q=${encodeURIComponent(query)}`, {
-				signal: abortController.current.signal,
-			}).catch((e) => {
-				if (e.name !== 'AbortError') throw e
-				else return
-			})
-			abortController.current = null
-			setData(res || {})
-			setLoading(false)
+				signal: controller.signal,
+			}).catch(() => null)
+			if (!controller.signal.aborted) setData(res ?? {})
 		}, 1000)
 		return () => {
 			clearTimeout(timeout)
-			try {
-				abortController.current?.abort()
-				abortController.current = null
-			} catch (e) {
-				return null
-			}
+			controller.abort()
 		}
 	}, [query])
 
@@ -116,9 +92,10 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 					value={query}
 					onChange={(e) => {
 						setQuery(e.target.value)
+						setData(null)
 					}}
 					onKeyDown={(e) => {
-						if (e.key === 'Enter') {
+						if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
 							onSubmit()
 						}
 					}}
@@ -194,7 +171,9 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 										</li>
 									) : (
 										<li className='px-3 py-3.5'>
-											{(data.errors && data.errors[0]) || data.message || '검색중입니다...'}
+											{data.errors?.[0] ||
+												data.message ||
+												'검색 중 오류가 발생했습니다. 다시 시도해주세요.'}
 										</li>
 									)
 								) : query.length === 0 ? (

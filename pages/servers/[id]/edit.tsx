@@ -9,6 +9,7 @@ import { getJosaPicker } from 'josa'
 
 import { get } from '@utils/Query'
 import {
+	checkServerFlag,
 	checkUserFlag,
 	cleanObject,
 	getRandom,
@@ -17,7 +18,12 @@ import {
 	redirectTo,
 } from '@utils/Tools'
 import { ManageServer, ManageServerSchema } from '@utils/Yup'
-import { serverCategories, ServerIntroList } from '@utils/Constants'
+import {
+	manageableServerFlags,
+	manageableStates,
+	serverCategories,
+	ServerIntroList,
+} from '@utils/Constants'
 import { Server, Theme, User } from '@types'
 import { getToken } from '@utils/Csrf'
 import Fetch from '@utils/Fetch'
@@ -31,6 +37,7 @@ const Redirect = dynamic(() => import('@components/Redirect'))
 const TextArea = dynamic(() => import('@components/Form/TextArea'))
 const Segment = dynamic(() => import('@components/Segment'))
 const Markdown = dynamic(() => import('@components/Markdown'))
+const Select = dynamic(() => import('@components/Form/Select'))
 const Selects = dynamic(() => import('@components/Form/Selects'))
 const Button = dynamic(() => import('@components/Button'))
 const Container = dynamic(() => import('@components/Container'))
@@ -50,6 +57,15 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 }) => {
 	const [data, setData] = useState(null)
 	const [deleteModal, setDeleteModal] = useState(false)
+	const storedState = server?.state === 'unreachable' ? 'ok' : server?.state
+	const [state, setState] = useState<string>(storedState)
+	const [selectedState, setSelectedState] = useState<string>(storedState)
+	const currentFlags = Object.keys(manageableServerFlags).filter(
+		(el: keyof typeof manageableServerFlags) => checkServerFlag(server?.flags, el)
+	)
+	const [flags, setFlags] = useState<string[]>(currentFlags)
+	const [selectedFlags, setSelectedFlags] = useState<string[]>(currentFlags)
+	const flagsChanged = [...flags].sort().join() !== [...selectedFlags].sort().join()
 	const router = useRouter()
 
 	async function submitServer(value: ManageServer) {
@@ -289,6 +305,95 @@ const ManageServerPage: NextPage<ManageServerProps> = ({
 									)}
 								</Formik>
 							</Modal>
+						</div>
+					</Segment>
+				</div>
+			)}
+			{checkUserFlag(user.flags, 'staff') && (
+				<div className='py-4'>
+					<Divider />
+					<h2 className='pb-2 text-2xl font-semibold'>TEAM 구역</h2>
+					<p className='mb-3 text-gray-400'>TEAM에게만 표시되는 설정입니다.</p>
+					<Segment>
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>상태 변경</h3>
+								<p className='text-gray-400'>
+									서버의 상태를 변경합니다. 현재 상태: {manageableStates[state] ?? state}
+								</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/4'>
+								<Select
+									options={Object.entries(manageableStates).map(([value, label]) => ({
+										value,
+										label,
+									}))}
+									handleChange={({ value }) => setSelectedState(value)}
+									handleTouch={() => null}
+									value={
+										manageableStates[state] && { value: state, label: manageableStates[state] }
+									}
+								/>
+							</div>
+							<Button
+								disabled={selectedState === state}
+								onClick={async () => {
+									const res = await Fetch(`/management/servers/${server.id}/state`, {
+										method: 'PATCH',
+										body: JSON.stringify({ state: selectedState, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setState(selectedState)
+										alert('상태를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									selectedState === state ? 'opacity-80' : 'hover:opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
+						</div>
+						<Divider />
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>플래그 변경</h3>
+								<p className='text-gray-400'>서버에 부여된 플래그를 변경합니다.</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/2'>
+								<Selects
+									options={Object.entries(manageableServerFlags).map(([value, description]) => ({
+										value,
+										label: value,
+										description,
+									}))}
+									handleChange={(value) => setSelectedFlags(value.map((v) => v.value))}
+									handleTouch={() => null}
+									values={selectedFlags}
+									setValues={setSelectedFlags}
+								/>
+							</div>
+							<Button disabled={selectedFlags.length === 0} onClick={() => setSelectedFlags([])}>
+								<i className='fas fa-times' /> 모두 지우기
+							</Button>
+							<Button
+								disabled={!flagsChanged}
+								onClick={async () => {
+									const res = await Fetch(`/management/servers/${server.id}/flags`, {
+										method: 'PATCH',
+										body: JSON.stringify({ flags: selectedFlags, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setFlags(selectedFlags)
+										alert('플래그를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									flagsChanged ? 'hover:opacity-80' : 'opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
 						</div>
 					</Segment>
 				</div>

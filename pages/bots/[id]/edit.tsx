@@ -18,7 +18,15 @@ import {
 	redirectTo,
 } from '@utils/Tools'
 import { ManageBot, getManageBotSchema } from '@utils/Yup'
-import { botCategories, botCategoryDescription, botEnforcements, library } from '@utils/Constants'
+import {
+	botCategories,
+	botCategoryDescription,
+	botEnforcements,
+	botStatLimits,
+	library,
+	manageableBotFlags,
+	manageableStates,
+} from '@utils/Constants'
 import { Bot, Theme, User } from '@types'
 import { getToken } from '@utils/Csrf'
 import Fetch from '@utils/Fetch'
@@ -49,6 +57,15 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 	const [adminModal, setAdminModal] = useState(false)
 	const [transferModal, setTransferModal] = useState(false)
 	const [deleteModal, setDeleteModal] = useState(false)
+	const [state, setState] = useState<string>(bot?.state)
+	const [selectedState, setSelectedState] = useState<string>(bot?.state)
+	const currentFlags = Object.keys(manageableBotFlags).filter(
+		(el: keyof typeof manageableBotFlags) => checkBotFlag(bot?.flags, el)
+	)
+	const [flags, setFlags] = useState<string[]>(currentFlags)
+	const [selectedFlags, setSelectedFlags] = useState<string[]>(currentFlags)
+	const [stats, setStats] = useState({ servers: bot?.servers, shards: bot?.shards })
+	const flagsChanged = [...flags].sort().join() !== [...selectedFlags].sort().join()
 	const router = useRouter()
 
 	async function submitBot(value: ManageBot) {
@@ -660,6 +677,126 @@ const ManageBotPage: NextPage<ManageBotProps> = ({ bot, user, csrfToken, theme }
 									)}
 								</Formik>
 							</Modal>
+						</div>
+					</Segment>
+				</div>
+			)}
+			{checkUserFlag(user.flags, 'staff') && (
+				<div className='py-4'>
+					<Divider />
+					<h2 className='pb-2 text-2xl font-semibold'>TEAM 구역</h2>
+					<p className='mb-3 text-gray-400'>TEAM에게만 표시되는 설정입니다.</p>
+					<Segment>
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>상태 변경</h3>
+								<p className='text-gray-400'>
+									봇의 상태를 변경합니다. 현재 상태: {manageableStates[state] ?? state}
+								</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/4'>
+								<Select
+									options={Object.entries(manageableStates).map(([value, label]) => ({
+										value,
+										label,
+									}))}
+									handleChange={({ value }) => setSelectedState(value)}
+									handleTouch={() => null}
+									value={
+										manageableStates[state] && { value: state, label: manageableStates[state] }
+									}
+								/>
+							</div>
+							<Button
+								disabled={selectedState === state}
+								onClick={async () => {
+									const res = await Fetch(`/management/bots/${bot.id}/state`, {
+										method: 'PATCH',
+										body: JSON.stringify({ state: selectedState, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setState(selectedState)
+										alert('상태를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									selectedState === state ? 'opacity-80' : 'hover:opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
+						</div>
+						<Divider />
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>플래그 변경</h3>
+								<p className='text-gray-400'>봇에 부여된 플래그를 변경합니다.</p>
+							</div>
+							<div className='py-1 lg:mr-2 lg:w-1/2'>
+								<Selects
+									options={Object.entries(manageableBotFlags).map(([value, description]) => ({
+										value,
+										label: value,
+										description,
+									}))}
+									handleChange={(value) => setSelectedFlags(value.map((v) => v.value))}
+									handleTouch={() => null}
+									values={selectedFlags}
+									setValues={setSelectedFlags}
+								/>
+							</div>
+							<Button disabled={selectedFlags.length === 0} onClick={() => setSelectedFlags([])}>
+								<i className='fas fa-times' /> 모두 지우기
+							</Button>
+							<Button
+								disabled={!flagsChanged}
+								onClick={async () => {
+									const res = await Fetch(`/management/bots/${bot.id}/flags`, {
+										method: 'PATCH',
+										body: JSON.stringify({ flags: selectedFlags, _csrf: csrfToken }),
+									})
+									if (res.code === 200) {
+										setFlags(selectedFlags)
+										alert('플래그를 변경했습니다.')
+									} else alert(res.message)
+								}}
+								className={`lg:w-1/8 h-10 bg-red-500 text-white ${
+									flagsChanged ? 'hover:opacity-80' : 'opacity-80'
+								}`}
+							>
+								<i className='far fa-save' /> 저장
+							</Button>
+						</div>
+						<Divider />
+						<div className='items-center lg:flex'>
+							<div className='grow py-1'>
+								<h3 className='text-lg font-semibold'>서버 수 · 샤드 수 제한 해제</h3>
+								<p className='text-gray-400'>
+									봇은 서버 수 1만·100만, 샤드 수 200의 제한을 스스로 넘길 수 없습니다. 해제하면 해당
+									값으로 저장됩니다.
+								</p>
+							</div>
+							{Object.entries(botStatLimits).map(([limit, { field, value, label }]) => (
+								<Button
+									key={limit}
+									disabled={stats[field] >= value}
+									onClick={async () => {
+										const res = await Fetch(`/management/bots/${bot.id}/limit`, {
+											method: 'PATCH',
+											body: JSON.stringify({ limit, _csrf: csrfToken }),
+										})
+										if (res.code === 200) {
+											setStats({ ...stats, [field]: value })
+											alert('제한을 해제했습니다.')
+										} else alert(res.message)
+									}}
+									className={`h-10 bg-red-500 text-white ${
+										stats[field] >= value ? 'opacity-80' : 'hover:opacity-80'
+									}`}
+								>
+									<i className='fas fa-unlock' /> {label}
+								</Button>
+							))}
 						</div>
 					</Segment>
 				</div>

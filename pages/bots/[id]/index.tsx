@@ -82,6 +82,16 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 					<div className='pb-40'>
 						<Message type='error'>
 							<h2 className='text-lg font-extrabold'>해당 봇은 관리자에 의해 삭제되었습니다.</h2>
+							{checkUserFlag(user?.flags, 'staff') && (
+								<p>
+									<Link
+										href={`/bots/${data.id}/edit`}
+										className='text-blue-500 hover:text-blue-400'
+									>
+										관리 페이지로 이동하기
+									</Link>
+								</p>
+							)}
 						</Message>
 					</div>
 				) : data.category.includes('NSFW') && !nsfw ? (

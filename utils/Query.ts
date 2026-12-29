@@ -28,6 +28,9 @@ import {
 	botCategories,
 	DiscordEnpoints,
 	imageSafeHost,
+	manageableBotFlags,
+	manageableServerFlags,
+	manageableUserFlags,
 	serverCategories,
 	SpecialEndPoints,
 	VOTE_COOLDOWN,
@@ -779,6 +782,72 @@ async function updatedServer(id: string, data: ManageServer) {
 	return 1
 }
 
+async function updateState(id: string, type: 'bots' | 'servers', state: string): Promise<void> {
+	await knex(type).update({ state }).where({ id })
+	if (type === 'bots') get.bot.clear(id)
+	else {
+		get.server.clear(id)
+		get._rawServer.clear(id)
+	}
+}
+
+async function updateBotStats(
+	id: string,
+	servers: number | null,
+	shards: number | null
+): Promise<void> {
+	const data = {
+		...(typeof servers === 'number' && { servers }),
+		...(typeof shards === 'number' && { shards }),
+	}
+	if (Object.keys(data).length === 0) return
+	await knex('bots').update(data).where({ id })
+	get.bot.clear(id)
+}
+
+function flagsToBitfield(
+	flags: string[],
+	type: typeof BotFlags | typeof ServerFlags | typeof KoreanbotsUserFlags
+): number {
+	return flags.reduce((acc, el) => acc | (type[el] ?? 0), 0)
+}
+
+async function updateBotFlags(id: string, flags: string[]): Promise<void> {
+	const [row] = await knex('bots').select(['flags']).where({ id })
+	if (!row) return
+	const mask = flagsToBitfield(Object.keys(manageableBotFlags), BotFlags)
+	const stored = flags.filter((el) => !['trusted', 'partnered'].includes(el))
+	await knex('bots')
+		.update({
+			flags: (row.flags & ~mask) | (flagsToBitfield(stored, BotFlags) & mask),
+			trusted: flags.includes('trusted'),
+			partnered: flags.includes('partnered'),
+		})
+		.where({ id })
+	get.bot.clear(id)
+}
+
+async function updateServerFlags(id: string, flags: string[]): Promise<void> {
+	const [row] = await knex('servers').select(['flags']).where({ id })
+	if (!row) return
+	const mask = flagsToBitfield(Object.keys(manageableServerFlags), ServerFlags)
+	await knex('servers')
+		.update({ flags: (row.flags & ~mask) | (flagsToBitfield(flags, ServerFlags) & mask) })
+		.where({ id })
+	get.server.clear(id)
+	get._rawServer.clear(id)
+}
+
+async function updateUserFlags(id: string, flags: string[]): Promise<void> {
+	const [row] = await knex('users').select(['flags']).where({ id })
+	if (!row) return
+	const mask = flagsToBitfield(Object.keys(manageableUserFlags), KoreanbotsUserFlags)
+	await knex('users')
+		.update({ flags: (row.flags & ~mask) | (flagsToBitfield(flags, KoreanbotsUserFlags) & mask) })
+		.where({ id })
+	get.user.clear(id)
+}
+
 /**
  * @returns 1 - Limit of 100k servers
  * @returns 2 - Limit of 10M servers
@@ -1501,6 +1570,16 @@ export const update = {
 	botOwners: (id: string, owners: string[]) => {
 		return updateOwners(id, owners, 'bot')
 	},
+	botState: (id: string, state: string) => {
+		return updateState(id, 'bots', state)
+	},
+	serverState: (id: string, state: string) => {
+		return updateState(id, 'servers', state)
+	},
+	botFlags: updateBotFlags,
+	botStats: updateBotStats,
+	serverFlags: updateServerFlags,
+	userFlags: updateUserFlags,
 	webhook: updateWebhook,
 	denyBotSubmission,
 	approveBotSubmission,

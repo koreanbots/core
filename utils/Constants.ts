@@ -167,6 +167,41 @@ export const botCategoryIcon = {
 	마인크래프트: 'fas fa-cubes',
 }
 
+export const manageableStates = {
+	ok: '정상',
+	reported: '신고 접수',
+	blocked: '관리자 강제 삭제',
+}
+
+export const manageableBotFlags = {
+	official: '미사용',
+	reserved: '미사용',
+	trusted: '신뢰된 봇',
+	partnered: '파트너 봇',
+	premium: '미사용',
+	hackerthon: '해커톤 수상작',
+	private: '특수목적 봇',
+}
+
+export const manageableServerFlags = {
+	official: '미사용',
+	reserved: '미사용',
+	trusted: '신뢰된 서버',
+	partnered: '파트너 서버',
+}
+
+export const botStatLimits = {
+	servers_10k: { field: 'servers', value: 10000, label: '서버 1만' },
+	servers_1m: { field: 'servers', value: 1000000, label: '서버 100만' },
+	shards_200: { field: 'shards', value: 200, label: '샤드 200' },
+} as const
+
+export const manageableUserFlags = {
+	bughunter: '버그 헌터',
+	botreviewer: '봇 심사자 (로그인할 때 역할에 맞춰 다시 설정됨)',
+	premium: '미사용',
+}
+
 export const serverCategories = [
 	'커뮤니티',
 	'IT & 과학',

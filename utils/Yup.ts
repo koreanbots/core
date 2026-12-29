@@ -4,10 +4,15 @@ import { ListType } from '@types'
 import {
 	botCategories,
 	botEnforcements,
+	botStatLimits,
 	library,
 	reportCats,
 	reservedVanityBypass,
 	serverCategories,
+	manageableBotFlags,
+	manageableServerFlags,
+	manageableStates,
+	manageableUserFlags,
 } from '@utils/Constants'
 import { HTTPProtocol, ID, Prefix, reservedVanity, Url, Vanity } from '@utils/Regex'
 
@@ -457,6 +462,49 @@ export interface EditBotOwner {
 	owners: string[]
 	_csrf: string
 	_captcha: string
+}
+
+export const ManageStateSchema: Yup.SchemaOf<ManageState> = Yup.object({
+	state: Yup.string()
+		.oneOf(Object.keys(manageableStates), '올바르지 않은 상태입니다.')
+		.required('상태는 필수 항목입니다.'),
+	_csrf: Yup.string().required(),
+})
+
+export interface ManageState {
+	state: string
+	_csrf: string
+}
+
+export const ManageBotLimitSchema: Yup.SchemaOf<ManageBotLimit> = Yup.object({
+	limit: Yup.string()
+		.oneOf(Object.keys(botStatLimits), '올바르지 않은 제한입니다.')
+		.required('제한은 필수 항목입니다.'),
+	_csrf: Yup.string().required(),
+})
+
+export interface ManageBotLimit {
+	limit: string
+	_csrf: string
+}
+
+function getManageFlagsSchema(flags: string[]): Yup.SchemaOf<ManageFlags> {
+	return Yup.object({
+		flags: Yup.array(Yup.string().oneOf(flags, '올바르지 않은 플래그입니다.'))
+			.unique('플래그는 중복될 수 없습니다.')
+			.required('플래그는 필수 항목입니다.'),
+		_csrf: Yup.string().required(),
+	})
+}
+
+export const ManageBotFlagsSchema = getManageFlagsSchema(Object.keys(manageableBotFlags))
+export const ManageServerFlagsSchema = getManageFlagsSchema(Object.keys(manageableServerFlags))
+
+export const ManageUserFlagsSchema = getManageFlagsSchema(Object.keys(manageableUserFlags))
+
+export interface ManageFlags {
+	flags: string[]
+	_csrf: string
 }
 
 export default Yup

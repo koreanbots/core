@@ -13,7 +13,7 @@ import { DMCA, TextField } from '@components/ReportTemplate'
 import { serverReportCats } from '@utils/Constants'
 import { getToken } from '@utils/Csrf'
 import Fetch from '@utils/Fetch'
-import { ReportSchema } from '@utils/Yup'
+import { ServerReportSchema } from '@utils/Yup'
 import { getJosaPicker } from 'josa'
 import { NextSeo } from 'next-seo'
 import NotFound from 'pages/404'
@@ -62,7 +62,7 @@ const ReportServer: NextPage<ReportServerProps> = ({ data, user, csrfToken }) =>
 						})
 						setReportRes(res)
 					}}
-					validationSchema={ReportSchema}
+					validationSchema={ServerReportSchema}
 					initialValues={{
 						category: null,
 						description: '',

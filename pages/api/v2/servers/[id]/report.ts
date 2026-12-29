@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit'
 import { get } from '@utils/Query'
 import RequestHandler from '@utils/RequestHandler'
 import ResponseWrapper from '@utils/ResponseWrapper'
-import { ReportSchema, Report } from '@utils/Yup'
+import { ServerReportSchema, Report } from '@utils/Yup'
 import { webhookClients } from '@utils/DiscordBot'
 import { checkToken } from '@utils/Csrf'
 
@@ -31,7 +31,7 @@ const ServerReport = RequestHandler()
 		const csrfValidated = checkToken(req, res, req.body._csrf)
 		if (!csrfValidated) return
 		if (!req.body) return ResponseWrapper(res, { code: 400 })
-		const validated: Report = await ReportSchema.validate(req.body, { abortEarly: false })
+		const validated: Report = await ServerReportSchema.validate(req.body, { abortEarly: false })
 			.then((el) => el)
 			.catch((e) => {
 				ResponseWrapper(res, { code: 400, errors: e.errors })

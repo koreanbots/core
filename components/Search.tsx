@@ -23,7 +23,7 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 	const [recentSearch, setRecentSearch] = useState([])
 	const [data, setData] = useState<ResponseProps<ListAll>>(null)
 	const [loading, setLoading] = useState(false)
-	const abortController = useRef(null)
+	const abortController = useRef<AbortController>(null)
 	const [hidden, setHidden] = useState(true)
 	useEffect(() => {
 		setQuery('')
@@ -38,12 +38,10 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 	useOutsideClick(ref, () => setHidden(true))
 
 	useEffect(() => {
-		if (query.length < 2) {
-			setData(null)
-			return
-		}
+		setData(null)
+		setLoading(query.length >= 2)
+		if (query.length < 2) return
 		const timeout = setTimeout(async () => {
-			setData(null)
 			try {
 				if (abortController.current) {
 					abortController.current.abort()
@@ -52,13 +50,14 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 				return null
 			}
 			abortController.current = new AbortController()
-			if (query.length > 1) setLoading(true)
-			const res = await Fetch<ListAll>(`/search/all?q=${encodeURIComponent(query)}`, {
-				signal: abortController.current.signal,
-			}).catch((e) => {
-				if (e.name !== 'AbortError') throw e
-				else return
-			})
+			const { signal } = abortController.current
+			let res: ResponseProps<ListAll>
+			try {
+				res = await Fetch<ListAll>(`/search/all?q=${encodeURIComponent(query)}`, { signal })
+			} catch {
+				res = { message: '검색에 실패했습니다. 다시 시도해주세요.' }
+			}
+			if (abortController.current?.signal !== signal) return
 			abortController.current = null
 			setData(res || {})
 			setLoading(false)
@@ -118,6 +117,7 @@ const Search: React.FC<SearchProps> = ({ compact = false }) => {
 						setQuery(e.target.value)
 					}}
 					onKeyDown={(e) => {
+						if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
 						if (e.key === 'Enter') {
 							onSubmit()
 						}

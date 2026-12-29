@@ -6,9 +6,9 @@ import {
 	botEnforcements,
 	library,
 	reportCats,
+	serverReportCats,
 	reservedVanityBypass,
 	serverCategories,
-	serverReportCats,
 } from '@utils/Constants'
 import { HTTPProtocol, ID, Prefix, reservedVanity, Url, Vanity } from '@utils/Regex'
 

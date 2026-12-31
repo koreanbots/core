@@ -11,7 +11,16 @@ const BotSubmits = RequestHandler().get(async (req, res) => {
 		if (Array.isArray(userId)) {
 			return ResponseWrapper(res, { code: 400, message: 'userId must be a single value' })
 		}
-		const submits = await get.botSubmitListByUser(userId)
+		const after = req.query.after
+		if (after) {
+			if (!(typeof after === 'string') || isNaN(new Date(after).getTime())) {
+				return ResponseWrapper(res, { code: 400, message: 'after must be a valid date string' })
+			}
+		}
+		const submits = await get.botSubmitHistoryByUser(
+			userId,
+			after ? new Date(after as string) : null
+		)
 		return ResponseWrapper(res, { code: 200, data: submits })
 	} else {
 		const submits = await get.botSubmitList()

@@ -11,7 +11,13 @@ const BotSubmit = RequestHandler().get(async (req: ApiRequest, res) => {
 	const submits = await get.botSubmitList()
 	const submit = submits.find((el, n) => el.id === req.query.id || n + 1 === Number(req.query.id))
 	if (!submit) return ResponseWrapper(res, { code: 404 })
-	return ResponseWrapper(res, { code: 200, data: submit })
+	return ResponseWrapper(res, {
+		code: 200,
+		data: {
+			...submit,
+			owner: await get.user.load(submit.ownerId),
+		},
+	})
 })
 
 interface ApiRequest extends NextApiRequest {

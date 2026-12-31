@@ -215,7 +215,7 @@ export interface List<T> {
 export interface SubmittedBot {
 	id: string
 	date: number
-	owner: User
+	ownerId: string
 	lib: Library
 	prefix: string
 	intro: string

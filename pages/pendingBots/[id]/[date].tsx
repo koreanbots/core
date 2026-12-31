@@ -8,7 +8,7 @@ import { checkUserFlag, parseCookie } from '@utils/Tools'
 import { BotSubmissionDenyReasonPresetsName, git } from '@utils/Constants'
 import Day from '@utils/Day'
 
-import { SubmittedBot, Theme } from '@types'
+import { SubmittedBot, Theme, User } from '@types'
 
 import useClipboard from 'react-use-clipboard'
 import { ParsedUrlQuery } from 'querystring'
@@ -74,8 +74,8 @@ const PendingBot: NextPage<PendingBotProps> = ({ data, theme }) => {
 									<p>
 										앞으로 {3 - data.strikes}번의 심사 기회가 남았습니다. 심사 기회를 모두
 										소진하시면 동일한 봇으로의 심사가 제한됩니다. <br />
-										'프라이빗 봇', '봇 오프라인', '공식 디스코드 서버 미참여', '심사 서버 미참여'로 거부된 경우 심사
-										기회가 차감되지 않습니다.
+										'프라이빗 봇', '봇 오프라인', '공식 디스코드 서버 미참여', '심사 서버 미참여'로
+										거부된 경우 심사 기회가 차감되지 않습니다.
 									</p>
 								) : (
 									<p>더 이상 해당 봇으로 심사를 신청하실 수 없습니다.</p>
@@ -211,11 +211,12 @@ export const getServerSideProps = async (ctx: Context) => {
 	if (!user) return { notFound: true }
 
 	const data = await get.botSubmit.load(JSON.stringify(ctx.query))
+	if (!data) return { notFound: true }
+	const owner = await get.user.load(data.ownerId)
 	if (
-		!data ||
-		(data.owner?.id !== user.id &&
-			!checkUserFlag(user.flags, 'staff') &&
-			!checkUserFlag(user.flags, 'botreviewer'))
+		owner?.id !== user.id &&
+		!checkUserFlag(user.flags, 'staff') &&
+		!checkUserFlag(user.flags, 'botreviewer')
 	)
 		return { notFound: true }
 
@@ -223,6 +224,7 @@ export const getServerSideProps = async (ctx: Context) => {
 		props: {
 			data: {
 				...data,
+				owner,
 				strikes: await get.botSubmitStrikes(data.id),
 			},
 		},
@@ -309,7 +311,7 @@ const DenyPresetsArticle = {
 }
 
 interface PendingBotProps {
-	data: SubmittedBot & { strikes: number | null }
+	data: SubmittedBot & { strikes: number | null; owner: User }
 	theme: Theme
 }
 

@@ -425,12 +425,7 @@ async function getServerList(type: ListType, page = 1, query?: string): Promise<
 		res = (
 			await knex.raw(
 				'SELECT id, votes, MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) as relevance FROM servers WHERE `state` = "ok" AND last_updated >= ? AND MATCH(`name`, `intro`, `desc`) AGAINST(? in boolean mode) ORDER BY relevance DESC, votes DESC LIMIT 8 OFFSET ?',
-				[
-					query + '*',
-					updatedSince,
-					query + '*',
-					((page ? Number(page) : 1) - 1) * 8,
-				]
+				[query + '*', updatedSince, query + '*', ((page ? Number(page) : 1) - 1) * 8]
 			)
 		)[0]
 	} else {
@@ -463,14 +458,13 @@ async function getBotSubmit(id: string, date: number): Promise<SubmittedBot> {
 			'git',
 			'discord',
 			'state',
-			'owner',
+			'owner as ownerId',
 			'reason',
 		])
 		.where({ id, date })
 	if (res.length === 0) return null
 	res[0].category = JSON.parse(res[0].category)
 	res[0].enforcements = JSON.parse(res[0].enforcements || '[]')
-	res[0].owner = await get.user.load(res[0].owner)
 	return res[0]
 }
 
@@ -491,17 +485,15 @@ async function getBotSubmits(id: string): Promise<SubmittedBot[]> {
 			'git',
 			'discord',
 			'state',
-			'owner',
+			'owner as ownerId',
 			'reason',
 		])
 		.orderBy('date', 'desc')
 		.where({ owner: id })
-	const owner = await get.user.load(id)
 	res = await Promise.all(
 		res.map(async (el) => {
 			el.category = JSON.parse(el.category)
 			el.enforcements = JSON.parse(el.enforcements)
-			el.owner = owner
 			return el
 		})
 	)
@@ -1213,7 +1205,7 @@ async function getBotSubmitHistoryByUser(
 	let query = knex('submitted').select(['id', 'date']).where({
 		owner: id,
 	})
-	if (after) query = query.andWhere('date', '>=', after)
+	if (after) query = query.andWhere('date', '>=', Math.floor(after.getTime() / 1000))
 	const res = await query
 	return await Promise.all(
 		res.map((b) => get.botSubmit.load(JSON.stringify({ id: b.id, date: b.date })))

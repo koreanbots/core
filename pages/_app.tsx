@@ -33,7 +33,7 @@ Router.events.on('routeChangeError', NProgress.done)
 // Google Analytics
 ReactGA.initialize('UA-165454387-1')
 
-const KoreanbotsApp = ({ Component, pageProps, err, cookie }: KoreanbotsProps): JSX.Element => {
+const KoreanbotsApp = ({ Component, pageProps, err, hasToken }: KoreanbotsProps): JSX.Element => {
 	const [shortcutModal, setShortcutModal] = useState(false)
 	const [theme, setTheme] = useState<Theme>('system')
 	const [standalone, setStandalone] = useState(false)
@@ -146,7 +146,7 @@ const KoreanbotsApp = ({ Component, pageProps, err, cookie }: KoreanbotsProps): 
 				<meta name='imagemode' content='force' />
 				<meta name='screen-orientation' content='portrait' />
 			</Head>
-			<Navbar token={cookie.token} />
+			<Navbar hasToken={hasToken} />
 			<div className='iu-is-the-best min-h-screen bg-white text-black dark:bg-discord-dark dark:text-gray-100'>
 				<Component {...pageProps} err={err} theme={theme} setTheme={setTheme} pwa={standalone} />
 			</div>
@@ -201,10 +201,10 @@ const KoreanbotsApp = ({ Component, pageProps, err, cookie }: KoreanbotsProps): 
 
 KoreanbotsApp.getInitialProps = async (appCtx: AppContext) => {
 	const appProps = await App.getInitialProps(appCtx)
-	const parsed = parseCookie(appCtx.ctx.req)
 	return {
 		...appProps,
-		cookie: parsed,
+		// 이 값은 페이지 HTML에 포함되므로 토큰 자체를 넘기면 안 됨
+		hasToken: !!parseCookie(appCtx.ctx.req).token,
 	}
 }
 
@@ -212,7 +212,5 @@ export default KoreanbotsApp
 
 interface KoreanbotsProps extends AppProps {
 	err: unknown
-	cookie: {
-		token?: string
-	}
+	hasToken: boolean
 }

@@ -52,7 +52,7 @@ const BotOwners = RequestHandler().patch(async (req: PostApiRequest, res) => {
 			code: 400,
 			errors: ['소유자를 이전할 때는 다른 관리자를 포함할 수 없습니다.'],
 		})
-	await update.botOwners(bot.id, validated.owners)
+	await update.botOwners(bot.id, validated.owners[0], validated.owners)
 	get.user.clear(user)
 	await discordLog(
 		'BOT/OWNERS',

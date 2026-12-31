@@ -75,7 +75,10 @@ async function getBot(id: string, topLevel = true): Promise<Bot> {
 			'bots.bg',
 			'bots.banner',
 			'bots.updated_at',
-			knex.raw('JSON_ARRAYAGG(owners_mapping.user_id) as owners'),
+			// 권한 확인에서 owners[0]을 실 소유자로 보므로 primary가 맨 앞에 와야 함
+			knex.raw(
+				'JSON_ARRAYAGG(owners_mapping.user_id ORDER BY owners_mapping.`primary` DESC) as owners'
+			),
 		])
 		.leftJoin('owners_mapping', 'bots.id', 'owners_mapping.target_id')
 		.where({ 'bots.id': id })
@@ -186,7 +189,7 @@ async function getServer(id: string, topLevel = true): Promise<Server> {
 			if (res.name !== data.name)
 				await knex('servers').update({ name: data.name }).where({ id: res.id })
 			if (!areArraysEqual(res.owners, [data.owner, ...data.admins])) {
-				updateOwners(res.id, [data.owner, ...data.admins], 'server')
+				updateOwners(res.id, data.owner, [data.owner, ...data.admins], 'server')
 			}
 		}
 		delete res.owners
@@ -673,7 +676,7 @@ async function submitServer(
 		invite: data.invite,
 		token: sign({ id }),
 	})
-	await updateOwners(id, [serverData.owner, ...serverData.admins], 'server')
+	await updateOwners(id, serverData.owner, [serverData.owner, ...serverData.admins], 'server')
 	get.server.clear(id)
 	return true
 }
@@ -881,13 +884,20 @@ async function updateWebhook(id: string, type: 'bots' | 'servers', value: Partia
 	return true
 }
 
-async function updateOwners(id: string, owners: string[], type: 'bot' | 'server'): Promise<void> {
+async function updateOwners(
+	id: string,
+	primary: string,
+	/** primary id를 포함한 전체 owners */
+	owners: string[],
+	type: 'bot' | 'server'
+): Promise<void> {
 	await knex('owners_mapping').where({ target_id: id }).del()
 	await knex('owners_mapping').insert(
 		owners.map((el) => ({
 			user_id: el,
 			target_id: id,
 			type: type === 'bot' ? ObjectType.Bot : ObjectType.Server,
+			primary: el === primary,
 		}))
 	)
 	get.bot.clear(id)
@@ -1263,7 +1273,7 @@ async function approveBotSubmission(id: string, date: number) {
 		discord: data.discord,
 		token: sign({ id }),
 	})
-	updateOwners(id, [data.owner], 'bot')
+	updateOwners(id, data.owner, [data.owner], 'bot')
 	return true
 }
 
@@ -1563,8 +1573,8 @@ export const update = {
 	Github,
 	bot: updateBot,
 	server: updatedServer,
-	botOwners: (id: string, owners: string[]) => {
-		return updateOwners(id, owners, 'bot')
+	botOwners: (id: string, primary: string, owners: string[]) => {
+		return updateOwners(id, primary, owners, 'bot')
 	},
 	botState: (id: string, state: string) => {
 		return updateState(id, 'bots', state)

@@ -31,6 +31,7 @@ export async function getFCMToken() {
 function SetNotification({ id, notificationSet }: { id: string; notificationSet: boolean }) {
 	const [state, setState] = useState(notificationSet ? 1 : 0)
 	const [hold, setHold] = useState(false)
+	const [removeFailed, setRemoveFailed] = useState(false)
 
 	const getToken = async () => {
 		if (!('serviceWorker' in navigator)) {
@@ -70,6 +71,21 @@ function SetNotification({ id, notificationSet }: { id: string; notificationSet:
 			setState(4)
 		}
 	}
+
+	const removeNotification = async () => {
+		const token = await getFCMToken()
+		if (!token) return false
+
+		const result = await Fetch('/users/notification', {
+			method: 'DELETE',
+			body: JSON.stringify({
+				token,
+				targetId: id,
+			}),
+		})
+		return result.code === 200
+	}
+
 	const components = {
 		0: (
 			<>
@@ -100,24 +116,20 @@ function SetNotification({ id, notificationSet }: { id: string; notificationSet:
 				<p className='whitespace-pre-line text-lg font-normal'>
 					이 기기로 알림을 수신하고 있습니다. 알림을 해제하려면 아래 버튼을 눌러주세요.
 				</p>
+				{removeFailed && (
+					<p className='text-red-500'>알림을 해제하지 못했습니다. 잠시 후 다시 시도해주세요.</p>
+				)}
 				<Button
 					disabled={hold}
 					onClick={() => {
 						setHold(true)
-						getFCMToken()
-							.then(async (token) => {
-								await Fetch('/users/notification', {
-									method: 'DELETE',
-									body: JSON.stringify({
-										token,
-										targetId: id,
-									}),
-								})
+						setRemoveFailed(false)
+						removeNotification()
+							.catch(() => false)
+							.then((removed) => {
 								setHold(false)
-								setState(3)
-							})
-							.catch(() => {
-								setState(4)
+								if (removed) setState(3)
+								else setRemoveFailed(true)
 							})
 					}}
 				>

@@ -540,30 +540,44 @@ async function getWebhook(id: string, type: 'bots' | 'servers'): Promise<Webhook
 	}
 }
 
-async function voteBot(userID: string, botID: string): Promise<number | boolean> {
-	const [vote] = await knex('votes').select('*').where({ user_id: userID, target: botID })
+/**
+ * 투표 시각을 기록합니다. 동시에 여러 번 요청해도 한 번만 true를 반환합니다.
+ * @returns 이미 투표했다면 다시 투표할 수 있을 때까지 남은 시간(ms)
+ */
+async function recordVote(
+	userID: string,
+	targetID: string,
+	type: ObjectType
+): Promise<number | true> {
 	const date = new Date()
+	const [vote] = await knex('votes')
+		.select(['id', 'last_voted'])
+		.where({ user_id: userID, target: targetID, type })
+		.orderBy('last_voted', 'desc')
+		.limit(1)
 	if (vote) {
-		const lastDate = vote.last_voted.getTime() || 0
-		if (date.getTime() - lastDate < VOTE_COOLDOWN)
-			return VOTE_COOLDOWN - (date.getTime() - lastDate)
+		const elapsed = date.getTime() - (vote.last_voted.getTime() || 0)
+		if (elapsed < VOTE_COOLDOWN) return VOTE_COOLDOWN - elapsed
+		// 먼저 처리된 요청이 시각을 바꿨다면 조건에 맞지 않아 0이 됨
+		const updated = await knex('votes')
+			.where({ id: vote.id })
+			.andWhere('last_voted', '<=', new Date(date.getTime() - VOTE_COOLDOWN))
+			.update({ last_voted: date })
+		return updated > 0 ? true : VOTE_COOLDOWN
 	}
+	// 첫 투표가 겹치면 (user_id, target, type) 유니크 키 때문에 무시되고 id가 0이 됨
+	const [inserted] = await knex('votes')
+		.insert({ user_id: userID, target: targetID, type, last_voted: date })
+		.onConflict(['user_id', 'target', 'type'])
+		.ignore()
+	return inserted ? true : VOTE_COOLDOWN
+}
+
+async function voteBot(userID: string, botID: string): Promise<number | boolean> {
+	const recorded = await recordVote(userID, botID, ObjectType.Bot)
+	if (recorded !== true) return recorded
 
 	await knex('bots').where({ id: botID }).increment('votes', 1)
-
-	const votes = await knex('votes')
-		.select('id')
-		.where({ user_id: userID, target: botID, type: ObjectType.Bot })
-	if (votes.length === 0) {
-		await knex('votes').insert({
-			user_id: userID,
-			target: botID,
-			type: ObjectType.Bot,
-			last_voted: date,
-		})
-	} else {
-		await knex('votes').where({ id: votes[0].id }).update({ last_voted: date })
-	}
 
 	global.notification.refresh(userID, botID)
 
@@ -581,19 +595,10 @@ async function voteBot(userID: string, botID: string): Promise<number | boolean>
 }
 
 async function voteServer(userID: string, serverID: string): Promise<number | boolean> {
-	const [vote] = await knex('votes').select('*').where({ user_id: userID, target: serverID })
-	const date = new Date()
-	if (vote) {
-		const lastDate = vote.last_voted.getTime() || 0
-		if (date.getTime() - lastDate < VOTE_COOLDOWN)
-			return VOTE_COOLDOWN - (date.getTime() - lastDate)
-	}
+	const recorded = await recordVote(userID, serverID, ObjectType.Server)
+	if (recorded !== true) return recorded
 
 	await knex('servers').where({ id: serverID }).increment('votes', 1)
-	await knex('votes')
-		.insert({ user_id: userID, target: serverID, type: ObjectType.Server, last_voted: date })
-		.onConflict(['user_id', 'target', 'type'])
-		.merge({ last_voted: date })
 
 	global.notification.refresh(userID, serverID)
 

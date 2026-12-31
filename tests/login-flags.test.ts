@@ -12,7 +12,7 @@ jest.mock('../utils/DiscordBot', () => ({
 	DiscordBot: { users: { cache: { delete: jest.fn() } } },
 }))
 jest.mock('../utils/Mongo', () => ({}))
-jest.mock('../utils/Jwt', () => ({ sign: () => 'session-token', verify: () => ({ id: 'user' }) }))
+jest.mock('../utils/Jwt', () => ({ sign: () => 'signed', verify: () => ({ id: 'user' }) }))
 
 const statusMock = hasRoleInMainGuild as jest.MockedFunction<typeof hasRoleInMainGuild>
 const userInfo: TokenRegister = {
@@ -25,26 +25,27 @@ const userInfo: TokenRegister = {
 	discriminator: '0',
 	verified: true,
 }
-let rows: { token: string; perm: string }[]
+let rows: { perm: string }[]
 let query: {
 	select: jest.Mock
 	where: jest.Mock
 	update: jest.Mock
 	insert: jest.Mock
+	andWhere: jest.Mock
+	del: jest.Mock
 	then: (resolve: (value: typeof rows) => unknown) => Promise<unknown>
 }
 
 beforeEach(() => {
 	jest.clearAllMocks()
-	rows = [{ token: 'session-token', perm: 'user' }]
+	rows = [{ perm: 'user' }]
 	query = {
 		select: jest.fn().mockReturnThis(),
 		where: jest.fn().mockReturnThis(),
 		update: jest.fn().mockReturnThis(),
-		insert: jest.fn().mockImplementation(() => {
-			rows = [{ token: 'session-token', perm: 'user' }]
-			return query
-		}),
+		insert: jest.fn().mockReturnThis(),
+		andWhere: jest.fn().mockReturnThis(),
+		del: jest.fn().mockReturnThis(),
 		then: (resolve) => Promise.resolve(resolve(rows)),
 	}
 	;(knex as unknown as jest.Mock).mockReturnValue(query)
@@ -60,7 +61,7 @@ test.each([
 	[false, '?? & ?', ~UserFlags.botreviewer],
 ])('syncs reviewer status %s without replacing other flag bits', async (status, sql, mask) => {
 	statusMock.mockResolvedValue(status as boolean)
-	await expect(update.assignToken(userInfo)).resolves.toBe('session-token')
+	await expect(update.assignToken(userInfo)).resolves.toMatch(/^[0-9a-f]{64}$/)
 	expect(statusMock).toHaveBeenCalledWith('user', 'botreviewer')
 	expect(query.where).toHaveBeenCalledWith({ id: 'user' })
 	expect(query.update).toHaveBeenCalledWith({ flags: { sql, bindings: ['flags', mask] } })
@@ -71,7 +72,7 @@ test.each([
 test('also syncs reviewer status for a new account', async () => {
 	rows = []
 	statusMock.mockResolvedValue(true)
-	await expect(update.assignToken(userInfo)).resolves.toBe('session-token')
+	await expect(update.assignToken(userInfo)).resolves.toMatch(/^[0-9a-f]{64}$/)
 	expect(query.insert).toHaveBeenCalledWith(expect.objectContaining({ id: 'user' }))
 	expect(query.update).toHaveBeenCalledWith({
 		flags: { sql: '?? | ?', bindings: ['flags', UserFlags.botreviewer] },

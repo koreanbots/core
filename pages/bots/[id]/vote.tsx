@@ -1,7 +1,6 @@
 import { NextPage } from 'next'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
 
 import { Bot, CsrfContext, ResponseProps, Theme, User } from '@types'
 import { get } from '@utils/Query'
@@ -43,7 +42,6 @@ const VoteBot: NextPage<VoteBotProps> = ({ data, user, theme, csrfToken }) => {
 		}
 	}, [])
 
-	const router = useRouter()
 	if (!data?.id) return <NotFound />
 	if (!user)
 		return (
@@ -65,12 +63,6 @@ const VoteBot: NextPage<VoteBotProps> = ({ data, user, theme, csrfToken }) => {
 			</Login>
 		)
 
-	if (
-		(checkBotFlag(data.flags, 'trusted') || checkBotFlag(data.flags, 'partnered')) &&
-		data.vanity &&
-		data.vanity !== router.query.id
-	)
-		router.push(`/bots/${data.vanity}/vote?csrfToken=${csrfToken}`)
 	return (
 		<Container paddingTop className='py-10'>
 			<NextSeo
@@ -173,6 +165,17 @@ const VoteBot: NextPage<VoteBotProps> = ({ data, user, theme, csrfToken }) => {
 export const getServerSideProps = async (ctx: Context) => {
 	const parsed = parseCookie(ctx.req)
 	const data = await get.bot.load(ctx.query.id)
+	if (
+		data?.vanity &&
+		(checkBotFlag(data.flags, 'trusted') || checkBotFlag(data.flags, 'partnered')) &&
+		data.vanity !== ctx.query.id
+	)
+		return {
+			redirect: {
+				destination: `/bots/${data.vanity}/vote`,
+				permanent: false,
+			},
+		}
 	const user = await get.Authorization(parsed?.token)
 
 	return {

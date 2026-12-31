@@ -430,7 +430,9 @@ export const KoreanbotsEndPoints = {
 		}
 	},
 	baseAPI: '/api/v2',
-	login: '/api/auth/discord',
+	// 이전에 301로 응답해 브라우저에 캐시된 주소를 피하기 위해 쿼리를 붙임
+	login: '/api/auth/discord?v=2',
+	github: '/api/auth/github?v=2',
 	logout: '/api/auth/discord/logout',
 }
 
@@ -450,10 +452,10 @@ export const SpecialEndPoints = {
 export const GlobalRatelimitIgnore = ['/api/image/discord/avatars/']
 
 export const Oauth = {
-	discord: (clientID: string, scope: string) =>
-		`https://discord.com/oauth2/authorize?client_id=${clientID}&scope=${scope}&permissions=0&response_type=code&redirect_uri=${process.env.KOREANBOTS_URL}/api/auth/discord/callback&prompt=none`,
-	github: (clientID: string) =>
-		`https://github.com/login/oauth/authorize?client_id=${clientID}&redirect_uri=${process.env.KOREANBOTS_URL}/api/auth/github/callback`,
+	discord: (clientID: string, state: string, scope: string) =>
+		`https://discord.com/oauth2/authorize?client_id=${clientID}&scope=${scope}&permissions=0&response_type=code&redirect_uri=${process.env.KOREANBOTS_URL}/api/auth/discord/callback&prompt=none&state=${state}`,
+	github: (clientID: string, state: string) =>
+		`https://github.com/login/oauth/authorize?client_id=${clientID}&redirect_uri=${process.env.KOREANBOTS_URL}/api/auth/github/callback&state=${state}`,
 }
 export const git = {
 	'github.com': { icon: 'github', text: 'GitHub' },

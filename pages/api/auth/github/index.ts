@@ -3,11 +3,14 @@ import { generateOauthURL } from '@utils/Tools'
 import RequestHandler from '@utils/RequestHandler'
 import ResponseWrapper from '@utils/ResponseWrapper'
 import { get, update } from '@utils/Query'
+import { createOauthState } from '@utils/OauthState'
 import { checkToken } from '@utils/Csrf'
 
 const Github = RequestHandler()
 	.get(async (_req: NextApiRequest, res: NextApiResponse) => {
-		res.redirect(301, generateOauthURL('github', process.env.GITHUB_CLIENT_ID))
+		const state = createOauthState(res, 'github')
+		res.setHeader('Cache-Control', 'no-store')
+		res.redirect(302, generateOauthURL('github', process.env.GITHUB_CLIENT_ID, state))
 	})
 	.delete(async (req: DeleteApiRequest, res) => {
 		const user = await get.Authorization(req.cookies.token)

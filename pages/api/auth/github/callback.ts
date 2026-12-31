@@ -6,6 +6,7 @@ import { SpecialEndPoints } from '@utils/Constants'
 import { OauthCallbackSchema } from '@utils/Yup'
 import ResponseWrapper from '@utils/ResponseWrapper'
 import { get, update } from '@utils/Query'
+import { checkOauthState } from '@utils/OauthState'
 import RequestHandler from '@utils/RequestHandler'
 
 const Callback = RequestHandler().get(async (req: ApiRequest, res) => {
@@ -17,6 +18,7 @@ const Callback = RequestHandler().get(async (req: ApiRequest, res) => {
 		})
 
 	if (!validate) return
+	if (!checkOauthState(req, res, 'github')) return
 
 	const user = await get.Authorization(req.cookies.token)
 	if (!user) return ResponseWrapper(res, { code: 401 })
@@ -50,6 +52,7 @@ const Callback = RequestHandler().get(async (req: ApiRequest, res) => {
 interface ApiRequest extends NextApiRequest {
 	query: {
 		code: string
+		state?: string
 	}
 }
 

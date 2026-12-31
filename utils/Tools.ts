@@ -170,8 +170,13 @@ export function checkBrowser(): string {
 	return M.join(' ')
 }
 
-export function generateOauthURL(provider: 'discord' | 'github', clientID: string, scope?: string) {
-	return Oauth[provider](clientID, scope)
+export function generateOauthURL(
+	provider: 'discord' | 'github',
+	clientID: string,
+	state: string,
+	scope?: string
+) {
+	return Oauth[provider](clientID, state, scope)
 }
 
 export function formData(details: { [key: string]: string | number | boolean }) {

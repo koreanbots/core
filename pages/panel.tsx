@@ -6,6 +6,7 @@ import { useRouter } from 'next/router'
 
 import { get } from '@utils/Query'
 import { parseCookie } from '@utils/Tools'
+import { KoreanbotsEndPoints } from '@utils/Constants'
 import { Bot, Server, SubmittedBot, User } from '@types'
 import Fetch from '@utils/Fetch'
 import { getToken } from '@utils/Csrf'
@@ -54,7 +55,7 @@ const Panel: NextPage<PanelProps> = ({ logged, user, submits, csrfToken }) => {
 						  }
 						: null
 				}
-				href={user.github ? null : '/api/auth/github'}
+				href={user.github ? null : KoreanbotsEndPoints.github}
 			>
 				<i className='fab fa-github' /> 깃허브 계정 연동 {user.github ? '취소' : ''}
 			</Button>

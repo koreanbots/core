@@ -1,4 +1,3 @@
-import fetch from 'node-fetch'
 import { TLRU } from 'tlru'
 import DataLoader from 'dataloader'
 import { ActivityType, GuildFeature, GuildMember, User as DiscordUser, UserFlags } from 'discord.js'
@@ -935,7 +934,7 @@ async function Github(id: string, github: string | null) {
 async function getImage(url: string) {
 	const res = await fetch(url)
 	if (!res.ok) return null
-	return await res.buffer()
+	return Buffer.from(await res.arrayBuffer())
 }
 
 async function getDiscordUser(id: string): Promise<DiscordUser> {

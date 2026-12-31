@@ -8,7 +8,7 @@ import { OauthCallbackSchema } from '@utils/Yup'
 import ResponseWrapper from '@utils/ResponseWrapper'
 import { DiscordTokenInfo, DiscordUserInfo } from '@types'
 import { update } from '@utils/Query'
-import { verify } from '@utils/Jwt'
+import { SESSION_MAX_AGE } from '@utils/Session'
 import { checkOauthState } from '@utils/OauthState'
 import RequestHandler from '@utils/RequestHandler'
 
@@ -62,11 +62,10 @@ const Callback = RequestHandler().get(async (req: ApiRequest, res) => {
 		return res.redirect(301, 'https://docs.koreanbots.dev/bots/account/unverified')
 	else if (userToken === 2)
 		return res.redirect(301, 'https://docs.koreanbots.dev/bots/account/blocked')
-	const info = verify(userToken)
 	res.setHeader('set-cookie', [
 		res.getHeader('set-cookie') as string,
 		serialize('token', userToken, {
-			expires: new Date(info.exp * 1000),
+			maxAge: SESSION_MAX_AGE,
 			secure: process.env.NODE_ENV === 'production',
 			httpOnly: true,
 			sameSite: 'lax',

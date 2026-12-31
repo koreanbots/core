@@ -41,6 +41,7 @@ import { Bots, Servers } from './Mongo'
 import { DiscordBot, getBotGuild, getMainGuild } from './DiscordBot'
 import { hasRoleInMainGuild } from './DiscordRoles'
 import { sign, verify } from './Jwt'
+import { createSession, getSessionUser, isBlocked } from './Session'
 import { areArraysEqual, camoUrl, formData, getYYMMDD, serialize } from './Tools'
 import { AddBotSubmit, AddServerSubmit, ManageBot, ManageServer } from './Yup'
 import { HTMLImageSource, markdownImage } from './Regex'
@@ -946,17 +947,16 @@ async function getDiscordUser(id: string): Promise<DiscordUser> {
  * @returns 2 - Blocked
  */
 async function assignToken(info: TokenRegister): Promise<string | 1 | 2> {
-	let token = await knex('users')
-		.select(['token', 'perm'])
+	const [user] = await knex('users')
+		.select(['perm'])
 		.where({ id: info.id || '' })
-	let t: string
 	if (!info.verified) return 1
-	if (token[0]?.perm && token[0].perm !== 'user') return 2
+	if (isBlocked(user?.perm)) return 2
 	const isBotReviewer = await hasRoleInMainGuild(info.id, 'botreviewer')
-	if (token.length === 0) {
-		t = sign({ id: info.id }, { expiresIn: '30d' })
+	if (!user)
 		await knex('users').insert({
-			token: t,
+			// 로그인 토큰은 sessions 테이블에 저장하고 이 컬럼은 더 이상 쓰지 않음
+			token: '',
 			date: Math.round(Number(new Date()) / 1000),
 			id: info.id,
 			email: info.email,
@@ -968,8 +968,7 @@ async function assignToken(info: TokenRegister): Promise<string | 1 | 2> {
 				refresh_token: info.refresh_token,
 			}),
 		})
-		token = await knex('users').select(['token']).where({ id: info.id })
-	} else
+	else
 		await knex('users')
 			.update({
 				email: info.email,
@@ -991,21 +990,7 @@ async function assignToken(info: TokenRegister): Promise<string | 1 | 2> {
 		})
 	get.user.clear(info.id)
 	get._rawUser.clear(info.id)
-	if (!verify(token[0]?.token ?? '')) {
-		t = sign({ id: info.id }, { expiresIn: '30d' })
-		await knex('users').update({ token: t }).where({ id: info.id })
-	} else t = token[0].token
-
-	return t
-}
-
-async function Authorization(token: string): Promise<string | false> {
-	const tokenInfo = verify(token ?? '')
-	const user = await knex('users')
-		.select(['id'])
-		.where({ id: tokenInfo?.id ?? '', token: token ?? '' })
-	if (user.length === 0) return false
-	else return user[0].id
+	return createSession(info.id)
 }
 
 async function BotAuthorization(token: string): Promise<string | false> {
@@ -1543,7 +1528,7 @@ const _get = {
 	webhook: getWebhook,
 	botVote: async (botID: string, targetID: string) => await getVote(botID, targetID, 'bot'),
 	vote: getVote,
-	Authorization,
+	Authorization: getSessionUser,
 	BotAuthorization,
 	ServerAuthorization,
 	botSubmitList: getBotSubmitList,

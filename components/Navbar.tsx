@@ -14,7 +14,7 @@ import { redirectTo } from '@utils/Tools'
 
 const DiscordAvatar = dynamic(() => import('@components/DiscordAvatar'))
 
-const Navbar: React.FC<NavbarProps> = ({ token }) => {
+const Navbar: React.FC<NavbarProps> = ({ hasToken }) => {
 	const [userCache, setUserCache] = useState<UserCache>()
 	const [navbarOpen, setNavbarOpen] = useState<boolean>(false)
 	const [dropdownOpen, setDropdownOpen] = useState<boolean>(false)
@@ -32,7 +32,7 @@ const Navbar: React.FC<NavbarProps> = ({ token }) => {
 	useEffect(() => {
 		try {
 			if (localStorage.userCache) {
-				setUserCache(token ? JSON.parse(localStorage.userCache) : null)
+				setUserCache(hasToken ? JSON.parse(localStorage.userCache) : null)
 			}
 			Fetch<User>('/users/@me').then((data) => {
 				if (data.code !== 200) return
@@ -50,7 +50,7 @@ const Navbar: React.FC<NavbarProps> = ({ token }) => {
 		} catch {
 			setUserCache(null)
 		}
-	}, [token])
+	}, [hasToken])
 
 	return (
 		<div className='fixed left-0 right-0 top-0 z-50'>
@@ -382,7 +382,7 @@ const Navbar: React.FC<NavbarProps> = ({ token }) => {
 }
 
 interface NavbarProps {
-	token: string
+	hasToken: boolean
 }
 
 export default Navbar

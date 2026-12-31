@@ -1,4 +1,5 @@
 import { serialize } from 'cookie'
+import { deleteSession } from '@utils/Session'
 import RequestHandler from '@utils/RequestHandler'
 
 const Logout = RequestHandler().get(async (req, res) => {
@@ -10,6 +11,7 @@ const Logout = RequestHandler().get(async (req, res) => {
 			path: '/',
 		})
 	)
+	await deleteSession(req.cookies.token)
 	res.redirect(301, '/')
 })
 export default Logout

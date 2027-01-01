@@ -38,7 +38,7 @@ import {
 
 import knex from './Knex'
 import { Bots, Servers } from './Mongo'
-import { fillDailyCounts, fillDailyValues, getMetricDays } from './BotMetrics'
+import { fillDailyCounts, fillDailyTotals, fillDailyValues, getMetricDays } from './BotMetrics'
 import { recordBotView, recordStatsCall } from './MetricStore'
 import { DiscordBot, getBotGuild, getMainGuild } from './DiscordBot'
 import { hasRoleInMainGuild } from './DiscordRoles'
@@ -1337,15 +1337,29 @@ async function getBotMetrics(
 				invites: inRange('inviteMetrix'),
 				views: inRange('viewMetrix'),
 				statsCalls: inRange('statsCallMetrix'),
+				previousVotes: {
+					$filter: {
+						input: { $ifNull: ['$voteMetrix', []] },
+						cond: { $lt: ['$$this.day', days[0]] },
+					},
+				},
 				firstVote: { $min: '$voteMetrix.day' },
 				firstInvite: { $min: '$inviteMetrix.day' },
 				firstView: { $min: '$viewMetrix.day' },
 				firstStatsCall: { $min: '$statsCallMetrix.day' },
 			},
 		},
+		// 기간 안의 첫 하트 이전에도 값을 보여주기 위해 직전 기록 하나만 남김
+		{ $set: { previousVotes: { $last: '$previousVotes.count' } } },
 	])
 	return {
-		votes: fillDailyCounts(record?.votes ?? [], days, record?.firstVote ?? null, 'increasement'),
+		votes: fillDailyTotals(record?.votes ?? [], days, record?.previousVotes ?? null),
+		dailyVotes: fillDailyCounts(
+			record?.votes ?? [],
+			days,
+			record?.firstVote ?? null,
+			'increasement'
+		),
 		servers: fillDailyValues(record?.servers ?? [], days),
 		invites: fillDailyCounts(record?.invites ?? [], days, record?.firstInvite ?? null),
 		views: fillDailyCounts(record?.views ?? [], days, record?.firstView ?? null),

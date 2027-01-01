@@ -155,7 +155,10 @@ export interface BotMetricPoint {
 }
 
 export interface BotMetrics {
+	/** 현재 하트 수 (주기적으로 초기화됨) */
 	votes: BotMetricPoint[]
+	/** 하루에 받은 하트 수 */
+	dailyVotes: BotMetricPoint[]
 	servers: BotMetricPoint[]
 	invites: BotMetricPoint[]
 	views: BotMetricPoint[]

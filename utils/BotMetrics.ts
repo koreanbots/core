@@ -56,6 +56,22 @@ export function fillDailyValues(
 	return days.map((day) => ({ day, value: last.get(day) ?? null }))
 }
 
+/** 마지막으로 기록된 값을 이어서 날짜별로 채움 */
+export function fillDailyTotals(
+	/** DB에 저장된 집계 기록 */
+	records: MetrixData[],
+	/** 채울 날짜 목록 (YYYYMMDD) */
+	days: string[],
+	/** 첫 날짜 직전에 기록된 값. 없으면 첫 기록 전까지 null로 채움 */
+	initial: number | null
+): BotMetricPoint[] {
+	let value = initial
+	return fillDailyValues(records, days).map((point) => {
+		value = point.value ?? value
+		return { day: point.day, value }
+	})
+}
+
 /** 검색 로봇이나 링크 미리보기의 방문인지 확인 */
 export function isCrawler(
 	/** 요청의 User-Agent 헤더. 없으면 로봇으로 간주 */

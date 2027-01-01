@@ -60,30 +60,27 @@ const BotMetrics: React.FC<BotMetricsProps> = ({ bot }) => {
 				<>
 					<h2 className='mb-2 text-2xl font-bold'>하트 수</h2>
 					<Segment className='mb-8'>
-						<MetricChart points={sumByPeriod(data.votes, period)} type='bar' unit='개' />
+						<MetricChart points={data.votes} type='line' unit='개' />
+					</Segment>
+					<h2 className='mb-2 text-2xl font-bold'>하루에 받은 하트 수</h2>
+					<Segment className='mb-8'>
+						<MetricChart points={sumByPeriod(data.dailyVotes, period)} type='bar' unit='개' />
 					</Segment>
 					<h2 className='mb-2 text-2xl font-bold'>서버 수</h2>
 					<Segment className='mb-8'>
 						<MetricChart points={data.servers} type='line' unit='개' />
 					</Segment>
-					<h2 className='mb-2 text-2xl font-bold'>봇 정보 업데이트 횟수</h2>
-					<div className='mb-2'>
-						<Message type='info'>
-							<p className='text-lg font-extrabold'>
-								SDK 혹은 HTTP API를 이용해 서버 수 등의 봇 정보를 갱신한 횟수입니다.
-							</p>
-							<p>
-								자세한 내용은{' '}
-								<Link
-									href='/developers/docs/엔드포인트/봇#봇-정보-업데이트'
-									className='text-blue-500 hover:text-blue-400'
-								>
-									개발자 문서
-								</Link>
-								를 확인해주세요.
-							</p>
-						</Message>
-					</div>
+					<h2 className='text-2xl font-bold'>봇 정보 업데이트 횟수</h2>
+					<p className='mb-2 text-sm text-gray-500 dark:text-gray-400'>
+						봇이 서버 수 등의 정보를 업데이트 하기 위해 API를 호출한 횟수입니다. 자세한 내용은{' '}
+						<Link
+							href='/developers/docs/엔드포인트/봇#봇-정보-업데이트'
+							className='text-blue-500 hover:text-blue-400'
+						>
+							봇 정보 업데이트 문서
+						</Link>
+						를 참고해 주세요.
+					</p>
 					<Segment className='mb-8'>
 						<MetricChart points={sumByPeriod(data.statsCalls, period)} type='bar' unit='회' />
 					</Segment>

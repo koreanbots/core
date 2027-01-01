@@ -217,16 +217,19 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 										</span>
 									</LongButton>
 								</Link>
-								<LongButton href={`/bots/${router.query.id}/metrics`}>
-									<h4>
-										<i className='fas fa-chart-line' /> 통계 보기
-									</h4>
-								</LongButton>
 								{((data.owners as User[]).find((el) => el.id === user?.id) ||
 									checkUserFlag(user?.flags, 'staff')) && (
 									<LongButton href={`/bots/${data.id}/edit`}>
 										<h4>
 											<i className='fas fa-cogs' /> 관리하기
+										</h4>
+									</LongButton>
+								)}
+								{((data.owners as User[]).find((el) => el.id === user?.id) ||
+									checkUserFlag(user?.flags, 'staff')) && (
+									<LongButton href={`/bots/${data.id}/metrics`}>
+										<h4>
+											<i className='fas fa-chart-bar' /> 통계 보기
 										</h4>
 									</LongButton>
 								)}

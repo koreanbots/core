@@ -70,8 +70,28 @@ export function sumByPeriod(
 		const known = chunk.filter((el) => el.value !== null)
 		result.unshift({
 			day: chunk[0].day,
+			endDay: chunk[chunk.length - 1].day,
 			value: known.length ? known.reduce((sum, el) => sum + el.value, 0) : null,
 		})
 	}
 	return result
+}
+
+/** y축 눈금 값을 계산 */
+export function getAxisTicks(
+	/** 데이터의 최솟값 */
+	min: number,
+	/** 데이터의 최댓값 */
+	max: number,
+	/** 목표 눈금 간격 수 */
+	count = 4
+): number[] {
+	const rough = Math.max(1, (max - min) / count)
+	const base = 10 ** Math.floor(Math.log10(rough))
+	const step = [1, 2, 5, 10].map((el) => el * base).find((el) => el >= rough)
+	const start = Math.floor(min / step) * step
+	const ticks = [start]
+	while (ticks[ticks.length - 1] < max || ticks.length < 2)
+		ticks.push(ticks[ticks.length - 1] + step)
+	return ticks
 }

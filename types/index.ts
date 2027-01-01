@@ -147,6 +147,8 @@ export interface MetrixData {
 export interface BotMetricPoint {
 	/** YYYYMMDD (UTC) */
 	day: string
+	/** 여러 날을 묶었을 때의 마지막 날 */
+	endDay?: string
 	/** 기록이 없어 알 수 없으면 null */
 	value: number | null
 }
@@ -154,8 +156,7 @@ export interface BotMetricPoint {
 export interface BotMetrics {
 	votes: BotMetricPoint[]
 	servers: BotMetricPoint[]
-	/** 봇 관리자와 스태프에게만 제공 */
-	invites?: BotMetricPoint[]
+	invites: BotMetricPoint[]
 }
 
 export interface DocsData {

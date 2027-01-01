@@ -1,166 +1,163 @@
 import { PointerEvent, useState } from 'react'
 
 import { BotMetricPoint } from '@types'
+import { getAxisTicks } from '@utils/BotMetrics'
 
-const WIDTH = 600
-const HEIGHT = 140
-const TOP = 8
+const WIDTH = 1000
+const HEIGHT = 240
 
-const formatDay = (day: string) => `${day.slice(0, 4)}.${day.slice(4, 6)}.${day.slice(6, 8)}`
+const formatDay = (day: string) => `${Number(day.slice(4, 6))}월 ${Number(day.slice(6, 8))}일`
+const formatFullDay = (day: string) => `${day.slice(0, 4)}년 ${formatDay(day)}`
 
-const MetricChart: React.FC<MetricChartProps> = ({
-	title,
-	summary,
-	points,
-	type,
-	unit,
-	period = 1,
-	lastDay,
-	emptyText,
-	note,
-}) => {
+const MetricChart: React.FC<MetricChartProps> = ({ points, type, unit }) => {
 	const [active, setActive] = useState<number>(null)
-	const known = points.filter((el) => el.value !== null)
-	const max = Math.max(...known.map((el) => el.value))
-	const min = type === 'bar' ? 0 : Math.min(...known.map((el) => el.value))
+	const known = points.map((_, i) => i).filter((i) => points[i].value !== null)
+	if (known.length === 0) return <p className='py-16 text-center'>기록이 없습니다.</p>
+
+	const values = known.map((i) => points[i].value)
+	const ticks = getAxisTicks(type === 'bar' ? 0 : Math.min(...values), Math.max(...values))
+	const min = ticks[0]
+	const max = ticks[ticks.length - 1]
 	const step = WIDTH / points.length
 	const x = (i: number) => (i + 0.5) * step
-	const y = (value: number) =>
-		max === min
-			? type === 'bar'
-				? HEIGHT
-				: HEIGHT / 2
-			: HEIGHT - (type === 'bar' ? 0 : TOP) - ((value - min) / (max - min)) * (HEIGHT - TOP * 2)
+	const y = (value: number) => HEIGHT - ((value - min) / (max - min)) * HEIGHT
+	const format = (value: number) => `${value.toLocaleString()}${unit}`
+	const labelCount = Math.min(5, points.length)
+	const dayLabels = Array.from({ length: labelCount }, (_, i) =>
+		Math.round((i * (points.length - 1)) / (labelCount - 1 || 1))
+	)
+	const point = active === null ? null : points[active]
 
-	const label = (point: BotMetricPoint) =>
-		`${formatDay(point.day)}${period > 1 ? `부터 ${period}일` : ''}: ${
-			point.value === null ? '기록 없음' : `${point.value.toLocaleString()}${unit}`
-		}`
-
-	const onPointer = (e: PointerEvent<SVGSVGElement>) => {
+	const onPointer = (e: PointerEvent<HTMLDivElement>) => {
 		const rect = e.currentTarget.getBoundingClientRect()
 		const index = Math.floor(((e.clientX - rect.left) / rect.width) * points.length)
 		setActive(Math.min(points.length - 1, Math.max(0, index)))
 	}
 
-	const indexes = points.map((_, i) => i).filter((i) => points[i].value !== null)
-	const segments = indexes.slice(1).map((i, n) => ({ from: indexes[n], to: i }))
-
 	return (
-		<section className='mb-8'>
-			<h3 className='text-sm text-gray-600 dark:text-gray-400'>{title}</h3>
-			{known.length === 0 ? (
-				<p className='py-6 text-gray-600 dark:text-gray-400'>{emptyText}</p>
-			) : (
-				<>
-					<div className='flex flex-wrap items-end justify-between'>
-						<strong className='text-2xl'>{summary}</strong>
-						<span className='text-sm text-gray-600 dark:text-gray-400'>
-							{active !== null && points[active]
-								? label(points[active])
-								: type === 'bar'
-									? `최대 ${max.toLocaleString()}${unit}`
-									: `${min.toLocaleString()} ~ ${max.toLocaleString()}${unit}`}
-						</span>
+		<div className='flex pt-3 text-xs text-gray-500 dark:text-gray-400'>
+			<div className='relative mr-2 text-right'>
+				{/* 가장 긴 눈금 글자만큼 너비를 확보함 */}
+				{ticks.map((tick) => (
+					<div key={tick} className='invisible h-0'>
+						{format(tick)}
 					</div>
+				))}
+				{ticks.map((tick) => (
+					<span
+						key={tick}
+						className='absolute right-0 -translate-y-1/2 whitespace-nowrap'
+						style={{ top: y(tick) }}
+					>
+						{format(tick)}
+					</span>
+				))}
+			</div>
+			<div className='min-w-0 flex-1'>
+				<div
+					className='relative'
+					style={{ height: HEIGHT, touchAction: 'pan-y' }}
+					onPointerMove={onPointer}
+					onPointerDown={onPointer}
+					onPointerLeave={() => setActive(null)}
+				>
 					<svg
 						viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
 						preserveAspectRatio='none'
-						role='img'
-						aria-label={`${title}, ${summary}`}
-						className='mt-2 h-36 w-full border-b border-gray-300 text-koreanbots-blue dark:border-gray-600 dark:text-blue-400'
-						style={{ touchAction: 'pan-y' }}
-						onPointerMove={onPointer}
-						onPointerDown={onPointer}
-						onPointerLeave={() => setActive(null)}
+						className='absolute inset-0 h-full w-full overflow-visible text-discord-blurple'
+						aria-hidden='true'
 					>
-						{active !== null && (
-							<rect
-								x={active * step}
-								width={step}
-								height={HEIGHT}
-								className='fill-gray-400'
-								opacity={0.25}
+						{ticks.map((tick) => (
+							<line
+								key={tick}
+								x1={0}
+								x2={WIDTH}
+								y1={y(tick)}
+								y2={y(tick)}
+								className='stroke-gray-300 dark:stroke-gray-700'
+								vectorEffect='non-scaling-stroke'
 							/>
-						)}
+						))}
 						{type === 'bar'
-							? points.map(
-									(el, i) =>
-										el.value > 0 && (
-											<rect
-												key={el.day}
-												x={i * step + step * 0.1}
-												width={step * 0.8}
-												y={y(el.value)}
-												height={HEIGHT - y(el.value)}
-												fill='currentColor'
-											/>
-										)
-								)
-							: segments.map(({ from, to }) => (
+							? known.map((i) => (
+									<rect
+										key={i}
+										x={x(i) - step * 0.35}
+										width={step * 0.7}
+										y={y(points[i].value)}
+										height={HEIGHT - y(points[i].value)}
+										fill='currentColor'
+									/>
+								))
+							: known.slice(1).map((to, n) => (
 									<line
 										key={to}
-										x1={x(from)}
-										y1={y(points[from].value)}
+										x1={x(known[n])}
+										y1={y(points[known[n]].value)}
 										x2={x(to)}
 										y2={y(points[to].value)}
 										stroke='currentColor'
 										strokeWidth={2}
 										strokeLinecap='round'
-										strokeDasharray={to - from > 1 ? '2 5' : undefined}
-										opacity={to - from > 1 ? 0.6 : 1}
-										vectorEffect='non-scaling-stroke'
-									/>
-								))}
-						{/* 길이가 0인 선은 가로로 늘어나도 원 모양을 유지함 */}
-						{type === 'line' &&
-							indexes
-								.filter((i) => i === active || indexes.length === 1)
-								.map((i) => (
-									<line
-										key={i}
-										x1={x(i)}
-										x2={x(i)}
-										y1={y(points[i].value)}
-										y2={y(points[i].value)}
-										stroke='currentColor'
-										strokeWidth={8}
-										strokeLinecap='round'
+										// 서버 수를 보내지 않은 기간은 점선으로 이음
+										strokeDasharray={to - known[n] > 1 ? '2 6' : undefined}
 										vectorEffect='non-scaling-stroke'
 									/>
 								))}
 					</svg>
-					<div className='mt-1 flex justify-between text-xs text-gray-600 dark:text-gray-400'>
-						<span>{formatDay(points[0].day)}</span>
-						<span>{note}</span>
-						<span>{formatDay(lastDay)}</span>
-					</div>
-					<details className='mt-1 text-xs text-gray-600 dark:text-gray-400'>
-						<summary className='cursor-pointer'>표로 보기</summary>
-						<ul className='max-h-48 mt-1 overflow-y-auto'>
-							{[...points].reverse().map((el) => (
-								<li key={el.day}>{label(el)}</li>
+					{type === 'line' &&
+						known
+							.filter((i) => i === active || known.length === 1)
+							.map((i) => (
+								<span
+									key={i}
+									className='absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-discord-blurple'
+									style={{ left: `${(x(i) / WIDTH) * 100}%`, top: y(points[i].value) }}
+								/>
 							))}
-						</ul>
-					</details>
-				</>
-			)}
-		</section>
+					{point && (
+						<div
+							className={`pointer-events-none absolute top-0 z-10 whitespace-nowrap rounded bg-discord-black px-3 py-2 text-white dark:bg-very-black ${
+								active < points.length / 2 ? 'ml-3' : '-ml-3 -translate-x-full'
+							}`}
+							style={{ left: `${(x(active) / WIDTH) * 100}%` }}
+						>
+							<p>
+								{formatFullDay(point.day)}
+								{point.endDay && ` ~ ${formatDay(point.endDay)}`}
+							</p>
+							<p className='text-sm font-bold'>
+								{point.value === null ? '기록 없음' : format(point.value)}
+							</p>
+						</div>
+					)}
+				</div>
+				<div className='mt-2 flex justify-between'>
+					{dayLabels.map((i, n) => (
+						<span key={i} className={n % 2 ? 'hidden sm:inline' : ''}>
+							{formatDay(points[i].day)}
+						</span>
+					))}
+				</div>
+				<table className='sr-only'>
+					<tbody>
+						{known.map((i) => (
+							<tr key={i}>
+								<th>{formatFullDay(points[i].day)}</th>
+								<td>{format(points[i].value)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
 	)
 }
 
 interface MetricChartProps {
-	title: string
-	summary: string
 	points: BotMetricPoint[]
 	type: 'bar' | 'line'
 	unit: string
-	/** 점 하나가 나타내는 일수 */
-	period?: number
-	/** 기간의 마지막 날 (묶음의 day는 첫 날이므로 따로 받음) */
-	lastDay: string
-	emptyText: string
-	note?: string
 }
 
 export default MetricChart

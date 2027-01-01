@@ -40,9 +40,11 @@ const NextConfig = {
 	},
 }
 module.exports = withSentryConfig(withPWA(NextConfig), {
-	silent: true,
+	silent: false,
 	hideSourceMaps: true,
 	sourcemaps: {
-		disable: !!process.env.CI,
+		// publish 워크플로에서만 'true'로 설정되어 있음
+		disable: process.env.SENTRY_UPLOAD_SOURCEMAPS !== 'true',
+		deleteSourcemapsAfterUpload: true,
 	},
 })

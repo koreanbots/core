@@ -26,6 +26,23 @@ const Docs: NextPage<DocsProps> = ({ docs, theme }) => {
 	}, [docs, router.query])
 
 	useEffect(() => highlightBlocks, [document])
+
+	useEffect(() => {
+		if (!document?.text || !window.location.hash) return
+		const id = decodeURIComponent(window.location.hash.slice(1))
+		const timer = setInterval(() => {
+			const heading = window.document.getElementById(id)
+			if (!heading) return
+			clearInterval(timer)
+			heading.scrollIntoView()
+		}, 100)
+		const timeout = setTimeout(() => clearInterval(timer), 5000)
+		return () => {
+			clearInterval(timer)
+			clearTimeout(timeout)
+		}
+	}, [document])
+
 	if (document?.name === 'Not Found') return <NotFound />
 	return (
 		<DeveloperLayout
@@ -33,7 +50,7 @@ const Docs: NextPage<DocsProps> = ({ docs, theme }) => {
 			docs={docs}
 			currentDoc={(router.query.second || router.query.first) as string}
 		>
-			<div className='px-2'>
+			<div className='px-2 [&_[id]]:scroll-mt-20'>
 				{!document ? (
 					''
 				) : (

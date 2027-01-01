@@ -2,8 +2,8 @@
   <img src="./.github/assets/koreanbots-en.png">
 </div>
 
-![CI](https://github.com/koreanbots/koreanbots/workflows/CI/badge.svg)
-![Publish](https://github.com/koreanbots/koreanbots/workflows/Publish/badge.svg)
+![CI](https://github.com/koreanbots/core/workflows/CI/badge.svg)
+![Publish](https://github.com/koreanbots/core/workflows/Publish/badge.svg)
 [![DeepScan grade](https://deepscan.io/api/teams/12468/projects/15503/branches/310734/badge/grade.svg)](https://deepscan.io/dashboard#view=project&tid=12468&pid=15503&bid=310734)
 
 > All about Korean Discord in one place.
@@ -47,7 +47,7 @@ First, check if the device supports it.
 ```
 
 Then register the issue.
-[Submit](https://github.com/koreanbots/koreanbots/issues/new/choose)
+[Submit](https://github.com/koreanbots/core/issues/new/choose)
 
 If you see an issue, please leave a comment like these.
 
@@ -69,7 +69,7 @@ If a bug is rejected by more than one user because it is not reproducible, the b
 
 ### Suggestions
 
-Please feel free to make suggestions at [Discussions](https://github.com/koreanbots/koreanbots/discussions)!
+Please feel free to make suggestions at [Discussions](https://github.com/koreanbots/core/discussions)!
 
 ## Submit Pull Request
 

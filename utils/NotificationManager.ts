@@ -2,7 +2,7 @@ import { initializeApp } from 'firebase-admin/app'
 import { KoreanbotsEndPoints, VOTE_COOLDOWN } from './Constants'
 import { get, getNotifications, removeNotification as removeNotificationData } from './Query'
 import { ObjectType } from '@types'
-import { messaging } from 'firebase-admin'
+import { getMessaging } from 'firebase-admin/messaging'
 
 export type Notification = {
 	vote_id: number
@@ -56,8 +56,8 @@ export default class NotificationManager {
 		const key = `${noti.user_id}:${noti.target_id}:${noti.token}`
 
 		this.timeouts[key] = setTimeout(() => {
-			this.pushNotification(noti)
-			clearTimeout(this.timeouts[key])
+			delete this.timeouts[key]
+			this.pushNotification(noti).catch((e) => console.error('Failed to push notification', e))
 		}, time)
 	}
 
@@ -83,13 +83,16 @@ export default class NotificationManager {
 			? await get.bot.load(noti.target_id)
 			: await get.server.load(noti.target_id)
 
+		// 예약한 뒤에 봇이나 서버가 삭제된 경우
+		if (!target) return
+
 		const image =
 			process.env.KOREANBOTS_URL +
 			('avatar' in target
 				? KoreanbotsEndPoints.CDN.avatar(target.id, { size: 256 })
 				: KoreanbotsEndPoints.CDN.icon(target.id, { size: 256 }))
 
-		await messaging()
+		await getMessaging(this.firebaseApp)
 			.send({
 				token: noti.token,
 				data: {

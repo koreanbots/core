@@ -38,7 +38,7 @@ const BotOwners = RequestHandler().patch(async (req: PostApiRequest, res) => {
 	const csrfValidated = checkToken(req, res, validated._csrf)
 	if (!csrfValidated) return
 	const captcha = await CaptchaVerify(validated._captcha)
-	if (!captcha) return
+	if (!captcha) return ResponseWrapper(res, { code: 400, message: '캡챠 검증에 실패하였습니다.' })
 	const userFetched: User[] = await Promise.all(
 		validated.owners.map((u: string) => get.user.load(u))
 	)

@@ -1,7 +1,15 @@
 /* eslint-disable no-undef */
 
-importScripts('https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js')
-importScripts('https://www.gstatic.com/firebasejs/8.10.0/firebase-messaging.js')
+self.addEventListener('notificationclick', function (event) {
+	const url = event.notification.data?.url
+	if (!url) return
+	event.notification.close()
+	event.waitUntil(clients.openWindow(url))
+})
+
+// package.json의 firebase와 같은 버전을 사용
+importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js')
+importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging-compat.js')
 
 firebase.initializeApp({
 	apiKey: 'AIzaSyDWnwXCBaP1C627gfIBQxyZbmNnAU_b_1Q',
@@ -32,10 +40,5 @@ messaging.onBackgroundMessage(function (payload) {
 	}
 	notificationOptions.data = payload.data
 
-	self.addEventListener('notificationclick', function (event) {
-		event.notification.close()
-		clients.openWindow(event.notification.data.url)
-	})
-
-	self.registration.showNotification(notificationTitle, notificationOptions)
+	return self.registration.showNotification(notificationTitle, notificationOptions)
 })

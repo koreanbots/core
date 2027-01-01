@@ -1,5 +1,4 @@
 import { NextApiRequest } from 'next'
-import fetch from 'node-fetch'
 
 import { GithubTokenInfo } from '@types'
 import { SpecialEndPoints } from '@utils/Constants'

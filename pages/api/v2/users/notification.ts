@@ -39,7 +39,7 @@ const Notification = RequestHandler()
 
 		if (!token) return res.status(400).json({ code: 400 })
 
-		const result = global.notification.removeNotification({ userId: user, targetId, token })
+		const result = await global.notification.removeNotification({ userId: user, targetId, token })
 
 		if (!result) return res.status(400).json({ code: 400 })
 

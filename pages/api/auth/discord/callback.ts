@@ -1,5 +1,4 @@
 import { NextApiRequest } from 'next'
-import fetch from 'node-fetch'
 import { serialize } from 'cookie'
 
 import { DiscordEnpoints } from '@utils/Constants'

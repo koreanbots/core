@@ -56,6 +56,19 @@ export function fillDailyValues(
 	return days.map((day) => ({ day, value: last.get(day) ?? null }))
 }
 
+/** 검색 로봇이나 링크 미리보기의 방문인지 확인 */
+export function isCrawler(
+	/** 요청의 User-Agent 헤더. 없으면 로봇으로 간주 */
+	userAgent?: string
+): boolean {
+	return (
+		!userAgent ||
+		/bot|crawl|spider|slurp|facebookexternalhit|kakaotalk-scrap|whatsapp|preview|headless|lighthouse|curl|wget|python|axios|node-fetch|go-http|java\//i.test(
+			userAgent
+		)
+	)
+}
+
 /** 최근 날짜부터 일정 기간씩 묶어 합계를 계산 */
 export function sumByPeriod(
 	/** 날짜별 값 (오래된 순) */

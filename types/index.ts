@@ -133,6 +133,7 @@ export interface BotMongoData {
 	voteMetrix: MetrixData[]
 	inviteMetrix: MetrixData[]
 	viewMetrix: MetrixData[]
+	statsCallMetrix: MetrixData[]
 }
 
 export interface MetrixData {
@@ -157,6 +158,9 @@ export interface BotMetrics {
 	votes: BotMetricPoint[]
 	servers: BotMetricPoint[]
 	invites: BotMetricPoint[]
+	views: BotMetricPoint[]
+	/** 봇 정보 업데이트(stats API 호출) 횟수 */
+	statsCalls: BotMetricPoint[]
 }
 
 export interface DocsData {

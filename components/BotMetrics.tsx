@@ -66,9 +66,34 @@ const BotMetrics: React.FC<BotMetricsProps> = ({ bot }) => {
 					<Segment className='mb-8'>
 						<MetricChart points={data.servers} type='line' unit='개' />
 					</Segment>
+					<h2 className='mb-2 text-2xl font-bold'>봇 정보 업데이트 횟수</h2>
+					<div className='mb-2'>
+						<Message type='info'>
+							<p className='text-lg font-extrabold'>
+								SDK 혹은 HTTP API를 이용해 서버 수 등의 봇 정보를 갱신한 횟수입니다.
+							</p>
+							<p>
+								자세한 내용은{' '}
+								<Link
+									href='/developers/docs/엔드포인트/봇#봇-정보-업데이트'
+									className='text-blue-500 hover:text-blue-400'
+								>
+									개발자 문서
+								</Link>
+								를 확인해주세요.
+							</p>
+						</Message>
+					</div>
+					<Segment className='mb-8'>
+						<MetricChart points={sumByPeriod(data.statsCalls, period)} type='bar' unit='회' />
+					</Segment>
 					<h2 className='mb-2 text-2xl font-bold'>초대 버튼 클릭 수</h2>
 					<Segment className='mb-8'>
 						<MetricChart points={sumByPeriod(data.invites, period)} type='bar' unit='회' />
+					</Segment>
+					<h2 className='mb-2 text-2xl font-bold'>조회수</h2>
+					<Segment className='mb-8'>
+						<MetricChart points={sumByPeriod(data.views, period)} type='bar' unit='회' />
 					</Segment>
 				</>
 			)}

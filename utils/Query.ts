@@ -39,6 +39,7 @@ import {
 import knex from './Knex'
 import { Bots, Servers } from './Mongo'
 import { fillDailyCounts, fillDailyValues, getMetricDays } from './BotMetrics'
+import { recordBotView, recordStatsCall } from './MetricStore'
 import { DiscordBot, getBotGuild, getMainGuild } from './DiscordBot'
 import { hasRoleInMainGuild } from './DiscordRoles'
 import { sign, verify } from './Jwt'
@@ -1312,15 +1313,6 @@ export function safeImageHost(text: string) {
 	)
 }
 
-async function viewBot(id: string) {
-	const record = await Bots.updateOne(
-		{ _id: id, 'viewMetrix.day': getYYMMDD() },
-		{ $inc: { 'viewMetrix.$.count': 1 } }
-	)
-	if (record.matchedCount === 0)
-		await Bots.findByIdAndUpdate(id, { $push: { viewMetrix: { count: 0 } } }, { upsert: true })
-}
-
 /** 봇의 날짜별 통계를 조회 */
 async function getBotMetrics(
 	/** 봇 ID */
@@ -1343,8 +1335,12 @@ async function getBotMetrics(
 				votes: inRange('voteMetrix'),
 				servers: inRange('serverMetrix'),
 				invites: inRange('inviteMetrix'),
+				views: inRange('viewMetrix'),
+				statsCalls: inRange('statsCallMetrix'),
 				firstVote: { $min: '$voteMetrix.day' },
 				firstInvite: { $min: '$inviteMetrix.day' },
+				firstView: { $min: '$viewMetrix.day' },
+				firstStatsCall: { $min: '$statsCallMetrix.day' },
 			},
 		},
 	])
@@ -1352,6 +1348,8 @@ async function getBotMetrics(
 		votes: fillDailyCounts(record?.votes ?? [], days, record?.firstVote ?? null, 'increasement'),
 		servers: fillDailyValues(record?.servers ?? [], days),
 		invites: fillDailyCounts(record?.invites ?? [], days, record?.firstInvite ?? null),
+		views: fillDailyCounts(record?.views ?? [], days, record?.firstView ?? null),
+		statsCalls: fillDailyCounts(record?.statsCalls ?? [], days, record?.firstStatsCall ?? null),
 	}
 }
 
@@ -1623,7 +1621,8 @@ export const put = {
 	voteServer,
 	submitBot,
 	submitServer,
-	viewBot,
+	viewBot: recordBotView,
+	statsCall: recordStatsCall,
 }
 
 export const remove = {

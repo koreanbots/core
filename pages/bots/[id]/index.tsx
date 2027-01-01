@@ -12,7 +12,8 @@ import { ParsedUrlQuery } from 'querystring'
 import { Bot, ResponseProps, Theme, User } from '@types'
 
 import { botEnforcements, git, KoreanbotsEndPoints, reportCats, Status } from '@utils/Constants'
-import { get } from '@utils/Query'
+import { get, put } from '@utils/Query'
+import { isCrawler } from '@utils/BotMetrics'
 import Day from '@utils/Day'
 import { ReportSchema } from '@utils/Yup'
 import Fetch from '@utils/Fetch'
@@ -525,6 +526,9 @@ export const getServerSideProps = async (ctx: Context) => {
 			props: {},
 		}
 	}
+	// 조회수 기록이 늦어지거나 실패해도 페이지는 그대로 보여줌
+	if (data.state !== 'blocked' && !isCrawler(ctx.req.headers['user-agent']))
+		put.viewBot(data.id).catch((e) => console.error(e))
 	return {
 		props: {
 			data,

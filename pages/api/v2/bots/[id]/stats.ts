@@ -2,7 +2,7 @@ import { NextApiRequest } from 'next'
 import rateLimit from 'express-rate-limit'
 import { EmbedBuilder } from 'discord.js'
 
-import { get, update } from '@utils/Query'
+import { get, put, update } from '@utils/Query'
 import RequestHandler from '@utils/RequestHandler'
 import ResponseWrapper from '@utils/ResponseWrapper'
 import { BotStatUpdate, BotStatUpdateSchema } from '@utils/Yup'
@@ -44,6 +44,8 @@ const BotStats = RequestHandler()
 	.post(async (req: PostApiRequest, res) => {
 		const bot = await get.BotAuthorization(req.headers.authorization)
 		if (!bot) return ResponseWrapper(res, { code: 401 })
+		// 호출 횟수 기록에 실패해도 요청은 그대로 처리함
+		put.statsCall(bot).catch((e) => console.error(e))
 		if (!req.body) return ResponseWrapper(res, { code: 400 })
 		const validated: BotStatUpdate = await BotStatUpdateSchema.validate(req.body, {
 			abortEarly: false,

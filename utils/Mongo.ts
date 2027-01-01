@@ -15,7 +15,8 @@ db.on('error', console.error.bind(console, 'connection error:'))
 db.once('open', () => console.log('[DB] Mongo Connected'))
 
 const metrix = {
-	day: { type: String, default: getYYMMDD, unique: true },
+	// 봇마다 같은 날짜의 기록이 있으므로 unique 인덱스를 두면 안 됨
+	day: { type: String, default: getYYMMDD },
 	createdAt: { type: Date, default: Date.now },
 	count: Number,
 }
@@ -25,6 +26,7 @@ const botSchema = new mongoose.Schema({
 	viewMetrix: [metrix],
 	voteMetrix: [{ ...metrix, increasement: { type: Number, default: 1 } }],
 	inviteMetrix: [metrix],
+	statsCallMetrix: [metrix],
 	comments: [
 		{
 			author: String,

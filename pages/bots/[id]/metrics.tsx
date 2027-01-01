@@ -1,12 +1,11 @@
 import { NextPage, NextPageContext } from 'next'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { NextSeo } from 'next-seo'
 import { ParsedUrlQuery } from 'querystring'
 
 import { Bot, User } from '@types'
 import { get } from '@utils/Query'
-import { checkUserFlag, makeBotURL, parseCookie } from '@utils/Tools'
+import { checkUserFlag, parseCookie } from '@utils/Tools'
 import Forbidden from '@components/Forbidden'
 import NotFound from 'pages/404'
 
@@ -31,11 +30,7 @@ const BotMetricsPage: NextPage<BotMetricsPageProps> = ({ bot, user }) => {
 	return (
 		<Container paddingTop className='pb-10 pt-5'>
 			<NextSeo title={`${bot.name} 통계`} />
-			<h1 className='text-3xl font-bold'>봇 통계</h1>
-			<Link href={makeBotURL(bot)} className='mb-5 inline-block text-blue-500 hover:text-blue-400'>
-				{bot.name}
-			</Link>
-			<BotMetrics id={bot.id} />
+			<BotMetrics bot={bot} />
 		</Container>
 	)
 }

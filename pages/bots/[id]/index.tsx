@@ -54,7 +54,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 				bg
 					? {
 							background: `linear-gradient(to right, rgba(34, 36, 38, 0.68), rgba(34, 36, 38, 0.68)), url("${data.bg}") center top / cover no-repeat fixed`,
-					  }
+						}
 					: {}
 			}
 		>
@@ -108,7 +108,10 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 									</h2>
 									<p>
 										자세한 내용은{' '}
-										<Link href='/developers/docs/SDK' className='text-blue-500 hover:text-blue-400'>
+										<Link
+											href='/developers/docs/엔드포인트/봇#봇-정보-업데이트'
+											className='text-blue-500 hover:text-blue-400'
+										>
 											개발자 문서
 										</Link>
 										를 확인해주세요.
@@ -361,7 +364,9 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 																	<Message type='error'>
 																		<h2 className='text-lg font-semibold'>{reportRes.message}</h2>
 																		<ul className='list-disc'>
-																			{reportRes.errors?.map((el, n) => <li key={n}>{el}</li>)}
+																			{reportRes.errors?.map((el, n) => (
+																				<li key={n}>{el}</li>
+																			))}
 																		</ul>
 																	</Message>
 																</div>

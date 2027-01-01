@@ -4,6 +4,7 @@ import { ActivityType, GuildFeature, GuildMember, User as DiscordUser, UserFlags
 
 import {
 	Bot,
+	BotMetrics,
 	Server,
 	User,
 	ListType,
@@ -37,6 +38,7 @@ import {
 
 import knex from './Knex'
 import { Bots, Servers } from './Mongo'
+import { fillDailyCounts, fillDailyValues, getMetricDays } from './BotMetrics'
 import { DiscordBot, getBotGuild, getMainGuild } from './DiscordBot'
 import { hasRoleInMainGuild } from './DiscordRoles'
 import { sign, verify } from './Jwt'
@@ -1319,6 +1321,40 @@ async function viewBot(id: string) {
 		await Bots.findByIdAndUpdate(id, { $push: { viewMetrix: { count: 0 } } }, { upsert: true })
 }
 
+/** 봇의 날짜별 통계를 조회 */
+async function getBotMetrics(
+	/** 봇 ID */
+	id: string,
+	/** 오늘을 포함해 조회할 일수 */
+	range: number
+): Promise<BotMetrics> {
+	const days = getMetricDays(range)
+	// 기록이 수년 치 쌓여 있으므로 필요한 기간만 DB에서 걸러서 가져옴
+	const inRange = (field: string) => ({
+		$filter: {
+			input: { $ifNull: [`$${field}`, []] },
+			cond: { $gte: ['$$this.day', days[0]] },
+		},
+	})
+	const [record] = await Bots.aggregate([
+		{ $match: { _id: id } },
+		{
+			$project: {
+				votes: inRange('voteMetrix'),
+				servers: inRange('serverMetrix'),
+				invites: inRange('inviteMetrix'),
+				firstVote: { $min: '$voteMetrix.day' },
+				firstInvite: { $min: '$inviteMetrix.day' },
+			},
+		},
+	])
+	return {
+		votes: fillDailyCounts(record?.votes ?? [], days, record?.firstVote ?? null, 'increasement'),
+		servers: fillDailyValues(record?.servers ?? [], days),
+		invites: fillDailyCounts(record?.invites ?? [], days, record?.firstInvite ?? null),
+	}
+}
+
 const _get = {
 	discord: {
 		user: new ExtendedDataLoader(
@@ -1528,6 +1564,7 @@ const _get = {
 			{ cacheMap: new TLRU({ maxStoreSize: 500, maxAgeMs: 3600000 }) }
 		),
 	},
+	botMetrics: getBotMetrics,
 	serverData: getServerData,
 	webhook: getWebhook,
 	botVote: async (botID: string, targetID: string) => await getVote(botID, targetID, 'bot'),

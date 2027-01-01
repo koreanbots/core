@@ -36,11 +36,13 @@ const Button = dynamic(() => import('@components/Button'))
 const TextArea = dynamic(() => import('@components/Form/TextArea'))
 const Modal = dynamic(() => import('@components/Modal'))
 const NSFW = dynamic(() => import('@components/NSFW'))
+const BotMetrics = dynamic(() => import('@components/BotMetrics'))
 
 const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken }) => {
 	const bg = checkBotFlag(data?.flags, 'trusted') && data?.bg
 	const router = useRouter()
 	const [nsfw, setNSFW] = useState<boolean>()
+	const [tab, setTab] = useState<'desc' | 'metrics'>('desc')
 	const [reportModal, setReportModal] = useState(false)
 	const [reportRes, setReportRes] = useState<ResponseProps<unknown>>(null)
 	useEffect(() => {
@@ -53,7 +55,7 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 				bg
 					? {
 							background: `linear-gradient(to right, rgba(34, 36, 38, 0.68), rgba(34, 36, 38, 0.68)), url("${data.bg}") center top / cover no-repeat fixed`,
-					  }
+						}
 					: {}
 			}
 		>
@@ -352,7 +354,9 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 																	<Message type='error'>
 																		<h2 className='text-lg font-semibold'>{reportRes.message}</h2>
 																		<ul className='list-disc'>
-																			{reportRes.errors?.map((el, n) => <li key={n}>{el}</li>)}
+																			{reportRes.errors?.map((el, n) => (
+																				<li key={n}>{el}</li>
+																			))}
 																		</ul>
 																	</Message>
 																</div>
@@ -480,8 +484,32 @@ const Bots: NextPage<BotsProps> = ({ data, desc, date, user, theme, csrfToken })
 								) : (
 									''
 								)}
+								<div className='mt-4 flex'>
+									{(
+										[
+											['desc', '소개'],
+											['metrics', '통계'],
+										] as const
+									).map(([key, text]) => (
+										<button
+											key={key}
+											type='button'
+											aria-pressed={tab === key}
+											onClick={() => setTab(key)}
+											className={`mr-4 border-b-2 px-1 pb-1 text-lg font-bold ${
+												tab === key ? 'border-discord-blurple' : 'border-transparent opacity-60'
+											}`}
+										>
+											{text}
+										</button>
+									))}
+								</div>
 								<Segment className='my-4'>
-									<Markdown text={desc} theme={theme} />
+									{tab === 'desc' ? (
+										<Markdown text={desc} theme={theme} />
+									) : (
+										<BotMetrics id={data.id} />
+									)}
 								</Segment>
 								<Advertisement />
 							</div>

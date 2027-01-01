@@ -138,9 +138,26 @@ export interface BotMongoData {
 export interface MetrixData {
 	_id: string
 	count: number
+	/** 그날 받은 하트 수 (voteMetrix에만 존재) */
+	increasement?: number
 	day: string
 	createdAt: Date
 }
+
+export interface BotMetricPoint {
+	/** YYYYMMDD (UTC) */
+	day: string
+	/** 기록이 없어 알 수 없으면 null */
+	value: number | null
+}
+
+export interface BotMetrics {
+	votes: BotMetricPoint[]
+	servers: BotMetricPoint[]
+	/** 봇 관리자와 스태프에게만 제공 */
+	invites?: BotMetricPoint[]
+}
+
 export interface DocsData {
 	name: string
 	list?: DocsData[]

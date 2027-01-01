@@ -16,14 +16,16 @@ const Markdown = dynamic(() => import('@components/Markdown'))
 const docsDir = './api-docs/docs'
 const Docs: NextPage<DocsProps> = ({ docs, theme }) => {
 	const router = useRouter()
+	const first = (router.query.first as string)?.normalize('NFC')
+	const second = (router.query.second as string)?.normalize('NFC')
 	const [document, setDoc] = useState<DocsData>(null)
 	useEffect(() => {
-		if (!router.query.first) return
-		let res = docs?.find((el) => el.name === router.query.first)
-		if (router.query.second) res = res?.list?.find((el) => el.name === router.query.second)
+		if (!first) return
+		let res = docs?.find((el) => el.name === first)
+		if (second) res = res?.list?.find((el) => el.name === second)
 		setDoc(res || { name: 'Not Found' })
 		setTimeout(highlightBlocks, 100)
-	}, [docs, router.query])
+	}, [docs, first, second])
 
 	useEffect(() => highlightBlocks, [document])
 
@@ -45,11 +47,7 @@ const Docs: NextPage<DocsProps> = ({ docs, theme }) => {
 
 	if (document?.name === 'Not Found') return <NotFound />
 	return (
-		<DeveloperLayout
-			enabled='docs'
-			docs={docs}
-			currentDoc={(router.query.second || router.query.first) as string}
-		>
+		<DeveloperLayout enabled='docs' docs={docs} currentDoc={second || first}>
 			<div className='px-2 [&_[id]]:scroll-mt-20'>
 				{!document ? (
 					''
@@ -81,16 +79,16 @@ export async function getStaticProps() {
 				const isDir = (await lstat(join(docsDir, el))).isDirectory()
 				if (!isDir) {
 					return {
-						name: el.split('.').slice(0, -1).join('.'),
+						name: el.normalize('NFC').split('.').slice(0, -1).join('.'),
 						text: (await readFile(join(docsDir, el))).toString(),
 					}
 				} else {
 					return {
-						name: el,
+						name: el.normalize('NFC'),
 						list: await Promise.all(
 							(await readdir(join(docsDir, el))).map(async (e) => {
 								return {
-									name: e.split('.').slice(0, -1).join('.'),
+									name: e.normalize('NFC').split('.').slice(0, -1).join('.'),
 									text: (await readFile(join(docsDir, el, e))).toString(),
 								}
 							})

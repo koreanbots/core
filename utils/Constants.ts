@@ -42,6 +42,8 @@ export const Status = {
 	},
 }
 
+export const botSubmitStates = ['대기중', '승인됨', '거부됨']
+
 export const library = [
 	'discord.js',
 	'Eris',

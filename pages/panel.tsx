@@ -4,6 +4,7 @@ import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 
+import { botSubmitStates } from '@utils/Constants'
 import { get } from '@utils/Query'
 import { parseCookie } from '@utils/Tools'
 import { KoreanbotsEndPoints } from '@utils/Constants'
@@ -19,15 +20,28 @@ const ServerCard = dynamic(() => import('@components/ServerCard'))
 const SubmittedBotCard = dynamic(() => import('@components/SubmittedBotCard'))
 const Login = dynamic(() => import('@components/Login'))
 
+const SUBMITS_PER_PAGE = 8
+
 const Panel: NextPage<PanelProps> = ({ logged, user, submits, csrfToken }) => {
 	const router = useRouter()
-	const [submitLimit, setSubmitLimit] = useState(8)
+	const [filterIndex, setFilterIndex] = useState(0)
+	const [submitLimit, setSubmitLimit] = useState(SUBMITS_PER_PAGE)
 	if (!logged)
 		return (
 			<Login>
 				<NextSeo title='관리 패널' />
 			</Login>
 		)
+
+	const submitFilters = [
+		{ label: '전체', items: submits },
+		...botSubmitStates.map((label, state) => ({
+			label,
+			items: submits.filter((submit) => submit.state === state),
+		})),
+	]
+	const filteredSubmits = submitFilters[filterIndex].items
+
 	return (
 		<Container paddingTop className='pb-10 pt-5'>
 			<NextSeo title='관리 패널' />
@@ -92,8 +106,33 @@ const Panel: NextPage<PanelProps> = ({ logged, user, submits, csrfToken }) => {
 						<p className='text-left text-sm font-medium text-gray-400'>
 							자세히 보려면 카드를 클릭하세요.
 						</p>
-						<div className='mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'>
-							{submits.slice(0, submitLimit).map((el) => (
+						<fieldset className='mt-4 grid grid-cols-2 gap-2 sm:flex'>
+							<legend className='sr-only'>봇 심사 상태</legend>
+							{submitFilters.map(({ label, items }, index) => (
+								<label key={label} className='cursor-pointer'>
+									<input
+										type='radio'
+										name='submitFilter'
+										className='peer sr-only'
+										checked={filterIndex === index}
+										onChange={() => {
+											setFilterIndex(index)
+											setSubmitLimit(SUBMITS_PER_PAGE)
+										}}
+									/>
+									<span className='block rounded-md bg-gray-100 px-4 py-2.5 text-center text-sm font-medium transition-colors peer-checked:bg-discord-blurple peer-checked:font-bold peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-koreanbots-blue peer-focus-visible:ring-offset-2 dark:bg-discord-black'>
+										{label} ({items.length})
+									</span>
+								</label>
+							))}
+						</fieldset>
+						<div className='mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'>
+							{filteredSubmits.length === 0 && (
+								<p className='col-span-full' role='status'>
+									해당 상태의 심사이력이 없습니다.
+								</p>
+							)}
+							{filteredSubmits.slice(0, submitLimit).map((el) => (
 								<SubmittedBotCard
 									key={el.date}
 									href={`/pendingBots/${el.id}/${el.date}`}
@@ -101,9 +140,11 @@ const Panel: NextPage<PanelProps> = ({ logged, user, submits, csrfToken }) => {
 								/>
 							))}
 						</div>
-						{submitLimit < submits.length && (
+						{submitLimit < filteredSubmits.length && (
 							<div className='pt-4 text-center'>
-								<Button onClick={() => setSubmitLimit(submitLimit + 8)}>더보기</Button>
+								<Button onClick={() => setSubmitLimit(submitLimit + SUBMITS_PER_PAGE)}>
+									더보기
+								</Button>
 							</div>
 						)}
 					</>

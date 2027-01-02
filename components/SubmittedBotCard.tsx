@@ -1,4 +1,4 @@
-import { Status } from '@utils/Constants'
+import { botSubmitStates, Status } from '@utils/Constants'
 
 import Tag from '@components/Tag'
 
@@ -25,7 +25,7 @@ const SubmittedBotCard: React.FC<SubmittedBotProps> = ({ href, submit }) => {
 											submit.state
 										]?.color}`}
 									/>{' '}
-									{['대기중', '승인됨', '거부됨'][submit.state]}
+									{botSubmitStates[submit.state]}
 								</>
 							}
 							dark

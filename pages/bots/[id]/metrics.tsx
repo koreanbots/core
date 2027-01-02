@@ -10,6 +10,7 @@ import Forbidden from '@components/Forbidden'
 import NotFound from 'pages/404'
 
 const Container = dynamic(() => import('@components/Container'))
+const Advertisement = dynamic(() => import('@components/Advertisement'))
 const Login = dynamic(() => import('@components/Login'))
 const BotMetrics = dynamic(() => import('@components/BotMetrics'))
 
@@ -30,7 +31,9 @@ const BotMetricsPage: NextPage<BotMetricsPageProps> = ({ bot, user }) => {
 	return (
 		<Container paddingTop className='pb-10 pt-5'>
 			<NextSeo title={`${bot.name} 통계`} />
+			<Advertisement />
 			<BotMetrics bot={bot} />
+			<Advertisement />
 		</Container>
 	)
 }
